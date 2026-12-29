@@ -1,0 +1,155 @@
+local i18n = require("i18n")
+local theme = require("ui.theme")
+
+local colors = theme.colors
+local KNOB = 11
+local SWITCH_W, SWITCH_H = 52, 28
+
+local function inside(self, x, y)
+    return x >= self.x and x < self.x + self.w and y >= self.y and y < self.y + self.h
+end
+
+local function write(text, weight, size, color, x, y, width, align)
+    local font = theme.font(weight, size)
+    love.graphics.setFont(font)
+    love.graphics.setColor(color)
+    love.graphics.printf(text, x, math.floor(y - font:getHeight() / 2), width, align)
+end
+
+local Button = {}
+Button.__index = Button
+
+function Button:mousemoved(x, y)
+    self.hovered = inside(self, x, y)
+end
+
+function Button:mousepressed(x, y, button)
+    if button == 1 and inside(self, x, y) then self.pressed = true end
+end
+
+function Button:mousereleased(x, y, button)
+    if button ~= 1 or not self.pressed then return end
+    self.pressed = false
+    if inside(self, x, y) then self:activate() end
+end
+
+function Button:activate()
+    if self.onClick then self.onClick() end
+end
+
+function Button:draw()
+    local fill = colors.text
+    if self.pressed then
+        fill = colors.wall
+    elseif self.hovered then
+        fill = colors.background
+    end
+    local sink = self.pressed and 2 or 0
+    love.graphics.setColor(fill)
+    love.graphics.rectangle("fill", self.x, self.y + sink, self.w, self.h - sink, theme.radius)
+    write(i18n.t(self.key), "bold", 18, colors.panel,
+        self.x, self.y + (self.h + sink) / 2, self.w, "center")
+end
+
+local Toggle = setmetatable({}, Button)
+Toggle.__index = Toggle
+
+function Toggle:activate()
+    self.value = not self.value
+    if self.onChange then self.onChange(self.value) end
+end
+
+function Toggle:draw()
+    local middle = self.y + self.h / 2
+    local left, top = self.x + self.w - SWITCH_W, middle - SWITCH_H / 2
+    write(i18n.t(self.key), "regular", 18, colors.text, self.x, middle, self.w - SWITCH_W, "left")
+    love.graphics.setColor(self.value and colors.background or colors.track)
+    love.graphics.rectangle("fill", left, top, SWITCH_W, SWITCH_H, SWITCH_H / 2)
+    if self.hovered then
+        love.graphics.setColor(colors.text)
+        love.graphics.setLineWidth(2)
+        love.graphics.rectangle("line", left, top, SWITCH_W, SWITCH_H, SWITCH_H / 2)
+    end
+    love.graphics.setColor(colors.panel)
+    local knobX = self.value and left + SWITCH_W - SWITCH_H / 2 or left + SWITCH_H / 2
+    love.graphics.circle("fill", knobX, middle, SWITCH_H / 2 - (self.pressed and 6 or 4))
+end
+
+local Slider = {}
+Slider.__index = Slider
+
+function Slider:drag(x)
+    local share = (x - self.x - KNOB) / (self.w - 2 * KNOB)
+    local value = self.min + math.max(0, math.min(1, share)) * (self.max - self.min)
+    if value == self.value then return end
+    self.value = value
+    if self.onChange then self.onChange(value) end
+end
+
+function Slider:mousemoved(x, y)
+    self.hovered = inside(self, x, y)
+    if self.pressed then self:drag(x) end
+end
+
+function Slider:mousepressed(x, y, button)
+    if button == 1 and inside(self, x, y) then
+        self.pressed = true
+        self:drag(x)
+    end
+end
+
+function Slider:mousereleased(_, _, button)
+    if button == 1 then self.pressed = false end
+end
+
+function Slider:draw()
+    local trackY = self.y + self.h - KNOB
+    local share = (self.value - self.min) / (self.max - self.min)
+    local knobX = self.x + KNOB + share * (self.w - 2 * KNOB)
+    write(i18n.t(self.key), "regular", 18, colors.text, self.x, self.y + 10, self.w, "left")
+    love.graphics.setColor(colors.track)
+    love.graphics.rectangle("fill", self.x, trackY - 4, self.w, 8, 4)
+    love.graphics.setColor(colors.background)
+    love.graphics.rectangle("fill", self.x, trackY - 4, knobX - self.x, 8, 4)
+    love.graphics.setColor((self.hovered or self.pressed) and colors.background or colors.text)
+    love.graphics.circle("fill", knobX, trackY, self.pressed and KNOB or KNOB - 2)
+end
+
+local Panel = {}
+Panel.__index = Panel
+
+for _, event in ipairs({ "mousemoved", "mousepressed", "mousereleased" }) do
+    Panel[event] = function(self, ...)
+        for _, child in ipairs(self.children) do child[event](child, ...) end
+    end
+end
+
+function Panel:draw()
+    love.graphics.setColor(colors.panel)
+    love.graphics.rectangle("fill", self.x, self.y, self.w, self.h, theme.radius)
+    if self.key then
+        write(i18n.t(self.key), "bold", 24, colors.text, self.x, self.y + 34, self.w, "center")
+    end
+    for _, child in ipairs(self.children) do child:draw() end
+end
+
+local widgets = {}
+
+-- every widget takes x, y, w, h; button, toggle and slider also take an i18n key
+function widgets.button(options)
+    return setmetatable(options, Button)
+end
+
+function widgets.toggle(options)
+    return setmetatable(options, Toggle)
+end
+
+function widgets.slider(options)
+    return setmetatable(options, Slider)
+end
+
+function widgets.panel(options)
+    return setmetatable(options, Panel)
+end
+
+return widgets
