@@ -1,3 +1,4 @@
+local colonies = require("sim.colonies")
 local food = require("sim.food")
 local grid = require("sim.grid")
 local params = require("sim.params")
@@ -34,6 +35,8 @@ function animals.add(world, species, x, y, genes)
         heading = rng.float(world.rng) * 2 * math.pi,
         -- genes of earlier generations, newest first
         ancestors = {},
+        -- cells of the colony this one clings to
+        bonds = {},
     }
     world.animals[#world.animals + 1] = animal
     return animal
@@ -53,57 +56,99 @@ local function nearest(cells, x, y, radius, accept)
             best, bestDistance = item, distance
         end
     end)
-    return best
+    return best, bestDistance
 end
 
-local function canSwallow(predator, prey)
-    return prey.species == "herbivore" and prey.genes.size < predator.genes.size
+local function any() return true end
+
+-- every solitary animal and every colony is one group that moves as a whole
+local function gather(list)
+    local groups, groupOf = {}, {}
+    for i = 1, #list do
+        if not groupOf[list[i]] then
+            local group = { cells = colonies.members(list[i]), strength = 0 }
+            for _, cell in ipairs(group.cells) do
+                groupOf[cell] = group
+                group.strength = group.strength + cell.genes.size
+            end
+            groups[#groups + 1] = group
+        end
+    end
+    return groups, groupOf
 end
 
--- returns the heading, how far it may go and what it is after
-local function decide(world, cells, animal)
-    local genes, x, y = animal.genes, animal.x, animal.y
-    local herbivore = animal.species == "herbivore"
+local function attack(groupOf, predator, prey)
+    return colonies.bite(groupOf[predator].strength, prey, #groupOf[prey].cells)
+end
 
-    if herbivore then
-        local threat = nearest(cells, x, y, min(genes.caution, genes.sight), function(other)
-            return other.species == "predator" and canSwallow(other, animal)
+-- the nearest predator that any herbivore of the group has reason to run from
+local function threatTo(cells, groupOf, group)
+    local from, threat, best = nil, nil, math.huge
+    for _, animal in ipairs(group.cells) do
+        local genes = animal.genes
+        local found, distance = nearest(cells, animal.x, animal.y, min(genes.caution, genes.sight), function(other)
+            return other.species == "predator" and attack(groupOf, other, animal) ~= nil
         end)
+        if distance < best then from, threat, best = animal, found, distance end
+    end
+    return from, threat
+end
+
+local function targetOf(world, cells, groupOf, animal)
+    if animal.species == "herbivore" then
+        return nearest(world.foodGrid, animal.x, animal.y, animal.genes.sight, any)
+    end
+    return nearest(cells, animal.x, animal.y, animal.genes.sight, function(other)
+        return attack(groupOf, animal, other) ~= nil
+    end)
+end
+
+-- returns the heading and how far the group may go; fills in what each cell is after
+local function decide(world, cells, groupOf, group, targets)
+    local first = group.cells[1]
+    if first.species == "herbivore" then
+        local from, threat = threatTo(cells, groupOf, group)
         if threat then
-            return atan2(y - threat.y, x - threat.x), math.huge
+            return atan2(from.y - threat.y, from.x - threat.x), math.huge
         end
     end
 
-    if animal.energy < params.species[animal.species].full then
-        local target
-        if herbivore then
-            target = nearest(world.foodGrid, x, y, genes.sight, function() return true end)
-        else
-            target = nearest(cells, x, y, genes.sight, function(other)
-                return canSwallow(animal, other)
-            end)
-        end
-        if target then
-            local dx, dy = target.x - x, target.y - y
-            return atan2(dy, dx), sqrt(dx * dx + dy * dy), target
+    local heading, best = nil, math.huge
+    for _, animal in ipairs(group.cells) do
+        if animal.energy < params.species[animal.species].full then
+            local target, distance = targetOf(world, cells, groupOf, animal)
+            targets[animal] = target
+            if distance < best then
+                heading, best = atan2(target.y - animal.y, target.x - animal.x), distance
+            end
         end
     end
+    if heading then return heading, sqrt(best) end
 
     local turn = (rng.float(world.rng) - 0.5) * params.wanderTurn * params.step
-    return animal.heading + turn, math.huge
+    return first.heading + turn, math.huge
 end
 
-local function move(world, animal, reach)
-    local genes = animal.genes
-    local speed = genes.speed * sqrt(params.referenceSize / genes.size)
+local function move(world, group, heading, reach)
+    local speed, left, top, right, bottom = 0, math.huge, math.huge, 0, 0
+    for _, animal in ipairs(group.cells) do
+        speed = speed + animal.genes.speed * sqrt(params.referenceSize / animal.genes.size)
+        left, right = min(left, animal.x), max(right, animal.x)
+        top, bottom = min(top, animal.y), max(bottom, animal.y)
+    end
+    local count = #group.cells
+    speed = speed / count / (1 + params.colony.drag * (count - 1))
     local distance = min(reach, speed * params.step)
-    local x = animal.x + cos(animal.heading) * distance
-    local y = animal.y + sin(animal.heading) * distance
-    animal.x = max(0, min(world.width, x))
-    animal.y = max(0, min(world.height, y))
+    local dx, dy = cos(heading) * distance, sin(heading) * distance
+    local clampedX = max(-left, min(world.width - right, dx))
+    local clampedY = max(-top, min(world.height - bottom, dy))
     -- turn back from the edge instead of pushing against it
-    if animal.x ~= x then animal.heading = math.pi - animal.heading end
-    if animal.y ~= y then animal.heading = -animal.heading end
+    if clampedX ~= dx then heading = math.pi - heading end
+    if clampedY ~= dy then heading = -heading end
+    for _, animal in ipairs(group.cells) do
+        animal.x, animal.y = animal.x + clampedX, animal.y + clampedY
+        animal.heading = heading
+    end
 end
 
 local function upkeep(genes)
@@ -114,7 +159,7 @@ local function upkeep(genes)
         + cost.speed * genes.speed ^ 2 * genes.size / params.referenceSize
 end
 
-local function eat(world, animal, target)
+local function eat(world, groupOf, animal, target)
     local herbivore = animal.species == "herbivore"
     local gone
     if herbivore then gone = target.removed else gone = target.eaten end
@@ -125,10 +170,17 @@ local function eat(world, animal, target)
     local meal = params.species[animal.species].meal
     if herbivore then
         food.remove(world, target)
-        animal.energy = animal.energy + meal
-    else
+        colonies.feed(animal, meal)
+        return
+    end
+    -- an earlier bite of this step may have changed the colony
+    local bite = attack(groupOf, animal, target)
+    if bite == "tear" then
+        colonies.detach(target)
+    elseif bite == "swallow" then
         target.eaten = true
-        animal.energy = animal.energy + meal * target.genes.size
+        colonies.detach(target)
+        colonies.feed(animal, meal * target.genes.size)
     end
 end
 
@@ -136,15 +188,17 @@ function animals.step(world)
     local list = world.animals
     local cells = grid.new(world.width, world.height, params.gridCell)
     for i = 1, #list do cells:insert(list[i]) end
+    local groups, groupOf = gather(list)
 
     -- everyone decides from the same positions, whatever the list order
-    local reaches, targets = {}, {}
-    for i = 1, #list do
-        list[i].heading, reaches[i], targets[i] = decide(world, cells, list[i])
+    local headings, reaches, targets = {}, {}, {}
+    for i = 1, #groups do
+        headings[i], reaches[i] = decide(world, cells, groupOf, groups[i], targets)
     end
-    for i = 1, #list do move(world, list[i], reaches[i]) end
+    for i = 1, #groups do move(world, groups[i], headings[i], reaches[i]) end
     for i = 1, #list do
-        if targets[i] and not list[i].eaten then eat(world, list[i], targets[i]) end
+        local animal = list[i]
+        if targets[animal] and not animal.eaten then eat(world, groupOf, animal, targets[animal]) end
     end
 
     local alive = {}
@@ -154,6 +208,10 @@ function animals.step(world)
         animal.age = animal.age + params.step
         if not animal.eaten and animal.energy > 0 and animal.age < animal.lifespan then
             alive[#alive + 1] = animal
+            -- a starving cell lets go, which is how an oversized colony falls apart
+            if animal.energy < params.species[animal.species].starving then colonies.detach(animal) end
+        else
+            colonies.detach(animal)
         end
     end
     world.animals = alive

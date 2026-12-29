@@ -53,6 +53,17 @@ return {
     -- how many ancestor gene sets an animal remembers
     ancestors = 3,
 
+    colony = {
+        -- bonds per second between two touching cells of stickiness 1
+        stickChance = 1,
+        -- each extra cell slows the colony: speed / (1 + drag * (cells - 1))
+        drag = 0.25,
+        -- a herbivore colony of this many cells cannot be swallowed from
+        shield = 3,
+        -- times the size of an edge cell: the strength needed to tear it off
+        tear = 1.8,
+    },
+
     species = {
         herbivore = {
             lifespan = 90,
@@ -62,6 +73,8 @@ return {
             full = 100,
             -- energy per plant
             meal = 20,
+            -- below this a cell lets go of its colony
+            starving = 25,
             adultAge = 10,
             -- full <= divideAt < full + meal, or a sated animal never gets there
             divideAt = 110,
@@ -77,6 +90,7 @@ return {
             full = 150,
             -- energy per unit of prey size
             meal = 8,
+            starving = 40,
             adultAge = 20,
             divideAt = 170,
             exchangeCost = 30,

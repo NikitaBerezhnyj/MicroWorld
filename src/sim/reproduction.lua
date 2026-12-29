@@ -1,4 +1,5 @@
 local animals = require("sim.animals")
+local colonies = require("sim.colonies")
 local grid = require("sim.grid")
 local params = require("sim.params")
 local rng = require("sim.rng")
@@ -27,6 +28,7 @@ local function birth(world, parent, genes, energy, ancestors)
         mutate(world.rng, parent.species, genes))
     child.energy = energy
     child.ancestors = ancestors
+    return child
 end
 
 local function isAdult(animal)
@@ -35,7 +37,8 @@ end
 
 local function divide(world, parent)
     parent.energy = parent.energy / 2
-    birth(world, parent, parent.genes, parent.energy, lineage(parent))
+    local child = birth(world, parent, parent.genes, parent.energy, lineage(parent))
+    if rng.float(world.rng) < child.genes.stickiness then colonies.keep(world, parent, child) end
 end
 
 local function exchange(world, first, second)

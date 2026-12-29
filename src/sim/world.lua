@@ -1,4 +1,5 @@
 local animals = require("sim.animals")
+local colonies = require("sim.colonies")
 local food = require("sim.food")
 local grid = require("sim.grid")
 local params = require("sim.params")
@@ -31,6 +32,7 @@ function world.step(state)
     food.grow(state)
     animals.step(state)
     reproduction.step(state)
+    colonies.stick(state)
 end
 
 return world
