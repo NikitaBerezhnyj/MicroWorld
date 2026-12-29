@@ -12,7 +12,11 @@ local WHEEL_ZOOM = 1.15
 -- screen pixels per second
 local KEY_SPEED = 600
 -- a slow frame slows the game down instead of piling up steps
-local MAX_STEPS = 4
+local MAX_FRAME = 4 * params.step
+local MAX_STEPS = 16
+-- seconds a frame may spend on the simulation before the rest of its steps are dropped
+local STEP_BUDGET = 0.01
+local SPEED_KEYS = { z = 1, x = 4, c = 16 }
 
 local PAN_KEYS = {
     { "left", "a", -1, 0 },
@@ -30,12 +34,26 @@ function Game:update(dt)
             self.camera:pan(pan[3] * KEY_SPEED * dt, pan[4] * KEY_SPEED * dt)
         end
     end
-    self.pending = min(self.pending + dt, MAX_STEPS * params.step)
+    if not self.paused then self:advance(dt) end
+    self.scene:update(dt)
+end
+
+function Game:advance(dt)
+    self.pending = min(self.pending + min(dt, MAX_FRAME) * self.speed, MAX_STEPS * params.step)
+    local deadline = love.timer.getTime() + self.budget
     while self.pending >= params.step do
         self.scene:step()
         self.pending = self.pending - params.step
+        if love.timer.getTime() >= deadline then self.pending = self.pending % params.step end
     end
-    self.scene:update(dt)
+end
+
+function Game:setSpeed(speed)
+    self.speed, self.paused = speed, false
+end
+
+function Game:togglePause()
+    self.paused = not self.paused
 end
 
 function Game:draw()
@@ -66,6 +84,10 @@ function Game:keypressed(key)
         -- the release will go to the pause screen
         self.dragging = nil
         stack.push(pause.new())
+    elseif key == "space" then
+        self:togglePause()
+    elseif SPEED_KEYS[key] then
+        self:setSpeed(SPEED_KEYS[key])
     end
 end
 
@@ -85,6 +107,9 @@ function game.new(state)
         scene = scene.new(state),
         camera = camera.new(state.width, state.height, START_ZOOM),
         pending = 0,
+        speed = 1,
+        paused = false,
+        budget = STEP_BUDGET,
     }, Game)
 end
 
