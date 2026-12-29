@@ -9,23 +9,23 @@
 
 ## feat: simulation core
 
-- [ ] feat: add the world, seeded randomness and growing food
+- [x] feat: add the world, seeded randomness and growing food
   - Do: `src/sim/`: генератор випадковості зі станом у світі, світ із фіксованим кроком, просторова сітка для пошуку сусідів, їжа за docs/SPEC.md «Їжа». Параметри всіх правил зібрані в одному файлі.
   - Done when: тести `tests/test_world.lua` перевіряють відтворюваність за seed і ріст їжі з обмеженням густоти.
   - Check: `luajit tests/run.lua world`
-- [ ] feat: add animals with energy, genes and hunting
+- [x] feat: add animals with energy, genes and hunting
   - Do: травоїдні й хижаки за «Тварини»: вік, енергія, гени з цінами, пошук їжі, втеча, полювання, ситість. Однакові межі генів для всіх поколінь.
   - Done when: `tests/test_animals.lua` покриває голодну смерть, смерть від віку, їжу, полювання за розміром, ціну швидкості й зору.
   - Check: `luajit tests/run.lua animals`
-- [ ] feat: add division, gene exchange and mutation
+- [x] feat: add division, gene exchange and mutation
   - Do: «Розмноження». Кожна тварина пам'ятає гени кількох останніх предків.
   - Done when: `tests/test_reproduction.lua` перевіряє поділ енергії, середні гени, величину мутацій і межі.
   - Check: `luajit tests/run.lua reproduction`
-- [ ] feat: add colonies
+- [x] feat: add colonies
   - Do: «Колонії» для обох видів, один ген липкості й спільні правила; відмінності тільки в захисті та силі укусу.
   - Done when: `tests/test_colonies.lua` покриває злипання, спільну їжу, повільність, захист, відрив із краю, спільний укус хижаків, розпад.
   - Check: `luajit tests/run.lua colonies`
-- [ ] feat: add walls and world generation
+- [x] feat: add walls and world generation
   - Do: «Стіни і новий світ»: сітка стін, зіткнення за радіусом, три типи генерації, три розміри, стартові кількості. У камерах усі зони досяжні хоча б для малих тварин.
   - Done when: `tests/test_walls.lua` перевіряє непрохідність, вузький прохід, досяжність і відтворюваність.
   - Check: `luajit tests/run.lua walls`
