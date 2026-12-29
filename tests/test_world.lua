@@ -1,3 +1,4 @@
+local colonies = require("sim.colonies")
 local grid = require("sim.grid")
 local params = require("sim.params")
 local rng = require("sim.rng")
@@ -149,5 +150,46 @@ return {
             local values = draws(seed)
             assert(values[1] ~= values[2], seed)
         end
+    end,
+
+    ["the food growth factor scales regrowth"] = function()
+        local still = world.new({ seed = 4, food = 200 })
+        local fast = world.new({ seed = 4, food = 200 })
+        world.setFoodGrowth(still, 0)
+        world.setFoodGrowth(fast, 3)
+        local normal = world.new({ seed = 4, food = 200 })
+        run(still, 5)
+        run(normal, 5)
+        run(fast, 5)
+        assert(#still.food == 200)
+        assert(#normal.food > 200 and #fast.food > #normal.food)
+    end,
+
+    ["a brush stamp adds inside its circle"] = function()
+        local state = world.new({ seed = 4, food = 0 })
+        world.sprinkle(state, "food", 500, 500, 40)
+        world.sprinkle(state, "herbivore", 500, 500, 40)
+        world.sprinkle(state, "predator", 500, 500, 40)
+        assert(#state.food > 0 and #state.animals == 2)
+        assertSparse(state.food)
+        for _, list in ipairs({ state.food, state.animals }) do
+            for _, item in ipairs(list) do
+                assert(distance(item, { x = 500, y = 500 }) <= 40)
+            end
+        end
+        assert(state.animals[1].species == "herbivore" and state.animals[2].species == "predator")
+    end,
+
+    ["removing takes only what reaches into the circle"] = function()
+        local state = world.new({ seed = 4, food = 0 })
+        world.addFood(state, 500, 500)
+        world.addFood(state, 700, 500)
+        local near = world.addAnimal(state, "herbivore", 520, 500)
+        local far = world.addAnimal(state, "herbivore", 700, 520)
+        colonies.bond(near, far)
+        world.removeAt(state, 500, 500, 40)
+        assert(#state.food == 1 and state.food[1].x == 700)
+        assert(#state.animals == 1 and state.animals[1] == far and #far.bonds == 0)
+        assert(world.addFood(state, 500, 500), "the removed plant still takes its place")
     end,
 }

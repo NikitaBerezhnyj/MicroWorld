@@ -36,6 +36,9 @@ return {
         ripen = 45,
     },
 
+    -- the player's brush: its radius and the placements tried per stamp
+    brush = { radius = 40, attempts = 8 },
+
     -- the same limits for founders and every later generation
     genes = {
         speed = { min = 15, max = 110 },

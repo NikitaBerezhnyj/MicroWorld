@@ -35,6 +35,52 @@ function world.setWall(state, x, y, present)
     return true
 end
 
+local function scattered(state, x, y, radius)
+    local angle = rng.float(state.rng) * 2 * math.pi
+    -- the root spreads the points evenly over the disc
+    local reach = math.sqrt(rng.float(state.rng)) * radius
+    return x + math.cos(angle) * reach, y + math.sin(angle) * reach
+end
+
+-- one stamp of the player's brush; kind is "food", "herbivore" or "predator"
+function world.sprinkle(state, kind, x, y, radius)
+    local plant = kind == "food"
+    for _ = 1, params.brush.attempts do
+        local px, py = scattered(state, x, y, radius)
+        if plant then
+            food.add(state, px, py)
+        elseif animals.add(state, kind, px, py) then
+            return
+        end
+    end
+end
+
+local function within(item, x, y, radius)
+    return (item.x - x) ^ 2 + (item.y - y) ^ 2 <= radius * radius
+end
+
+-- takes away every plant and animal that reaches into the circle
+function world.removeAt(state, x, y, radius)
+    for i = #state.food, 1, -1 do
+        local plant = state.food[i]
+        if within(plant, x, y, radius + params.food.radius) then food.remove(state, plant) end
+    end
+    local kept = {}
+    for _, animal in ipairs(state.animals) do
+        if within(animal, x, y, radius + animal.genes.size) then
+            colonies.detach(animal)
+        else
+            kept[#kept + 1] = animal
+        end
+    end
+    state.animals = kept
+end
+
+-- a multiplier of the food growth rate
+function world.setFoodGrowth(state, factor)
+    state.foodGrowth = math.max(0, factor)
+end
+
 -- size is "small", "medium" or "large"; walls is "empty", "random" or "rooms"
 function world.new(settings)
     local size = params.sizes[settings.size or "medium"]
@@ -48,6 +94,7 @@ function world.new(settings)
         wallCount = 0,
         food = {},
         foodGrid = grid.new(width, height, params.gridCell),
+        foodGrowth = 1,
         animals = {},
     }
     mapgen[settings.walls or "empty"](state)

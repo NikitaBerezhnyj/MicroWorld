@@ -38,7 +38,7 @@ function food.scatter(world, count)
 end
 
 function food.grow(world)
-    local chance = params.food.growth * params.step
+    local chance = params.food.growth * world.foodGrowth * params.step
     local spacing, spread = params.food.spacing, params.food.spread
     -- the count is fixed up front, so a sprout cannot seed in the step it appears
     for i = 1, #world.food do
