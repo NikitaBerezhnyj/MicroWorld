@@ -17,7 +17,9 @@ function walls.cellAt(world, x, y)
 end
 
 function walls.has(world, column, row)
-    return world.walls[row * columns(world) + column] == true
+    -- a column outside the world would read a cell of the neighbouring row
+    return column >= 0 and column < columns(world)
+        and world.walls[row * columns(world) + column] == true
 end
 
 function walls.set(world, column, row, present)

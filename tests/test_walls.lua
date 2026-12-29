@@ -138,6 +138,12 @@ return {
         end
     end,
 
+    ["a wall at one edge does not reach over to the other"] = function()
+        local state = empty()
+        assert(world.setWall(state, 0, 220, true))
+        assert(walls.overlap(state, state.width - 5, 210, 10) == 0)
+    end,
+
     ["nothing is put into a wall"] = function()
         local state = empty()
         barrier(state)
