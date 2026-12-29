@@ -12,5 +12,54 @@ return {
         spread = 70,
         -- sprout attempts per plant per second
         growth = 0.05,
+        radius = 4,
+    },
+
+    -- the same limits for founders and every later generation
+    genes = {
+        speed = { min = 15, max = 110 },
+        size = { min = 4, max = 14 },
+        sight = { min = 20, max = 200 },
+        stickiness = { min = 0, max = 1 },
+        caution = { min = 0, max = 200 },
+    },
+
+    -- energy per second
+    cost = {
+        base = 0.3,
+        size = 0.08,
+        sight = 0.006,
+        -- times speed squared, scaled by size / referenceSize
+        speed = 0.0002,
+    },
+
+    -- a body of this size moves at exactly its speed gene, a bigger one is slower
+    referenceSize = 8,
+
+    -- radians per second of random drift when there is nothing to do
+    wanderTurn = 3,
+
+    species = {
+        herbivore = {
+            lifespan = 90,
+            lifespanSpread = 0.1,
+            energy = 60,
+            -- at this energy an animal is sated
+            full = 100,
+            -- energy per plant
+            meal = 20,
+            genes = { "speed", "size", "sight", "stickiness", "caution" },
+            founder = { speed = 50, size = 6, sight = 90, stickiness = 0.2, caution = 60 },
+        },
+        predator = {
+            lifespan = 150,
+            lifespanSpread = 0.1,
+            energy = 90,
+            full = 150,
+            -- energy per unit of prey size
+            meal = 8,
+            genes = { "speed", "size", "sight", "stickiness" },
+            founder = { speed = 70, size = 9, sight = 120, stickiness = 0.2 },
+        },
     },
 }
