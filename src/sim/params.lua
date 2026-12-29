@@ -31,6 +31,9 @@ return {
         -- sprout attempts per plant per second
         growth = 0.05,
         radius = 4,
+        -- seconds before a sprout can be eaten; it spreads all the while, so grazing
+        -- cannot outrun regrowth
+        ripen = 10,
     },
 
     -- the same limits for founders and every later generation

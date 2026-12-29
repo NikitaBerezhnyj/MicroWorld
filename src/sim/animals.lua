@@ -100,9 +100,13 @@ local function threatTo(cells, context, group)
     return from, threat
 end
 
+local function isRipe(plant)
+    return not plant.unripe
+end
+
 local function targetOf(world, cells, context, animal)
     if animal.species == "herbivore" then
-        return world.foodGrid:nearest(animal.x, animal.y, animal.genes.sight)
+        return world.foodGrid:nearest(animal.x, animal.y, animal.genes.sight, isRipe)
     end
     context.animal = animal
     return cells:nearest(animal.x, animal.y, animal.genes.sight, isPrey, context)
