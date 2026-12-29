@@ -42,11 +42,15 @@ function food.grow(world)
     local spacing, spread = params.food.spacing, params.food.spread
     -- the count is fixed up front, so a sprout cannot seed in the step it appears
     for i = 1, #world.food do
+        local parent = world.food[i]
+        if parent.unripe then
+            parent.unripe = parent.unripe > params.step and parent.unripe - params.step or nil
+        end
         if rng.float(world.rng) < chance then
-            local parent = world.food[i]
             local angle = rng.float(world.rng) * 2 * math.pi
             local reach = spacing + rng.float(world.rng) * (spread - spacing)
-            food.add(world, parent.x + math.cos(angle) * reach, parent.y + math.sin(angle) * reach)
+            local sprout = food.add(world, parent.x + math.cos(angle) * reach, parent.y + math.sin(angle) * reach)
+            if sprout then sprout.unripe = params.food.ripen end
         end
     end
 end

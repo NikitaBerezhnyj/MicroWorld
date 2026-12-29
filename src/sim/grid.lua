@@ -51,6 +51,30 @@ function Grid:each(x, y, radius, visit)
     return false
 end
 
+-- the closest accepted item within the radius and its squared distance
+-- takes a context so that callers need no closure: LuaJIT does not compile their creation
+function Grid:nearest(x, y, radius, accept, context)
+    local size, columns, cells = self.size, self.columns, self.cells
+    local best, bestDistance = nil, math.huge
+    local limit = radius * radius
+    for row = cellIndex(y - radius, size, self.rows), cellIndex(y + radius, size, self.rows) do
+        for column = cellIndex(x - radius, size, columns), cellIndex(x + radius, size, columns) do
+            local cell = cells[row * columns + column]
+            if cell then
+                for i = 1, #cell do
+                    local item = cell[i]
+                    local dx, dy = item.x - x, item.y - y
+                    local distance = dx * dx + dy * dy
+                    if distance <= limit and distance < bestDistance and (not accept or accept(item, context)) then
+                        best, bestDistance = item, distance
+                    end
+                end
+            end
+        end
+    end
+    return best, bestDistance
+end
+
 return {
     new = function(width, height, size)
         return setmetatable({
