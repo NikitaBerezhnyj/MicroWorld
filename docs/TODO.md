@@ -71,7 +71,7 @@
   - Done when: the report prints and the criterion matches docs/SPEC.md.
   - Check: `luajit tools/balance.lua --quick`
 - [ ] feat: tune the default world to a stable balance
-  - Do: change parameters, and rules if needed, until the full run passes. Keep to the prohibitions in "Goal". Colonies must actually arise (share noticeably above zero), and genes must not all hit their bounds. Keep a margin: 18+ of 20 on the fixed seeds and 16+ of 20 on others (`--seeds`), so that later small changes do not break the check. Commit every improvement and record the tried parameters and the result in docs/PROGRESS.md right away, so that an interrupted attempt is not lost.
+  - Do: start only if docs/PROGRESS.md has a "Playtest notes" section written by the user; otherwise change nothing and report status "blocked", asking the user to play the game and add the notes. Then change parameters, and rules if needed, until the full run passes. Keep to the prohibitions in "Goal". Colonies must actually arise (share noticeably above zero), and genes must not all hit their bounds. Keep a margin: 18+ of 20 on the fixed seeds and 16+ of 20 on others (`--seeds`), so that later small changes do not break the check. Commit every improvement and record the tried parameters and the result in docs/PROGRESS.md right away, so that an interrupted attempt is not lost.
   - Done when: the full run exits with code 0.
   - Check: `luajit tools/balance.lua`
 

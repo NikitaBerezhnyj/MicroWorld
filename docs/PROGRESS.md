@@ -3,7 +3,7 @@
 Facts for later sessions that the code does not show.
 
 - `luajit` lives in `%LOCALAPPDATA%\Programs\LuaJIT\bin`; a terminal opened before the installation does not see it in PATH.
-- Trial without reproduction (100 herbivores, 10 predators, seeds 1–3): with a founder predator speed of 55 (slower than prey) 0–1 predators were left by 60 s; from 70 on, all 10 lived 90 s.
+- Trial without reproduction (100 herbivores, 10 predators, seeds 1–3): with a founder predator speed of 55 (slower than prey) 0–1 predators were left by 60 s; with 70, all 10 lived 90 s.
 - A fed animal does not eat, so energy exceeds `full` by one portion at most; the division threshold must be reachable within that.
 - Trial with reproduction, untuned (100 herbivores, 10 predators, seeds 1–3): divisions and gene exchanges happen (65–75 and 9–18 per run), but by 30 s all food is eaten and does not return; at 60 s 14–18 herbivores are left, at 90 s none, at 120 s 0–3 predators.
 - Trial with colonies, untuned (100 herbivores, 10 predators, seeds 1–3): at 15 s there are 10–32 animals in colonies, but food is still gone by 30 s and herbivores die out at 75–105 s.
