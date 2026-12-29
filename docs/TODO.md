@@ -21,7 +21,7 @@
   - Do: «Розмноження». Кожна тварина пам'ятає гени кількох останніх предків.
   - Done when: `tests/test_reproduction.lua` перевіряє поділ енергії, середні гени, величину мутацій і межі.
   - Check: `luajit tests/run.lua reproduction`
-- [ ] feat: add colonies
+- [x] feat: add colonies
   - Do: «Колонії» для обох видів, один ген липкості й спільні правила; відмінності тільки в захисті та силі укусу.
   - Done when: `tests/test_colonies.lua` покриває злипання, спільну їжу, повільність, захист, відрив із краю, спільний укус хижаків, розпад.
   - Check: `luajit tests/run.lua colonies`
