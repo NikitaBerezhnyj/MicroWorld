@@ -13,6 +13,13 @@ local theme = {
         panel = hex("#f4f6ff"),
         text = hex("#17225c"),
         track = hex("#c9d0f2"),
+        -- around the world, when the view reaches past its edge
+        outside = hex("#101a45"),
+        -- darker shades of the species colours for rims, spikes and colony necks
+        rim = {
+            herbivore = hex("#c98a12"),
+            predator = hex("#b8234a"),
+        },
     },
     radius = 16,
 }
