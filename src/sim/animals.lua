@@ -124,7 +124,7 @@ local function decide(world, cells, context, group, targets)
 
     local heading, best = nil, math.huge
     for _, animal in ipairs(group.cells) do
-        if animal.energy < params.species[animal.species].full then
+        if animal.energy < params.species[animal.species].full and not animal.digesting then
             local target, distance = targetOf(world, cells, context, animal)
             targets[animal] = target
             if distance < best then
@@ -200,6 +200,7 @@ local function eat(world, groupOf, animal, target)
         target.eaten = true
         colonies.detach(target)
         colonies.feed(animal, meal * target.genes.size)
+        animal.digesting = params.species.predator.digest
     end
 end
 
@@ -226,6 +227,9 @@ function animals.step(world)
         local animal = list[i]
         animal.energy = animal.energy - upkeep(animal.genes) * params.step
         animal.age = animal.age + params.step
+        if animal.digesting then
+            animal.digesting = animal.digesting > params.step and animal.digesting - params.step or nil
+        end
         if not animal.eaten and animal.energy > 0 and animal.age < animal.lifespan then
             alive[#alive + 1] = animal
             -- a starving cell lets go, which is how an oversized colony falls apart

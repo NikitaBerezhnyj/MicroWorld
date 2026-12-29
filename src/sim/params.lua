@@ -113,6 +113,9 @@ return {
             full = 150,
             -- energy per unit of prey size
             meal = 8,
+            -- seconds after a swallow without hunting; keeps a boom of predators from
+            -- wiping out the prey
+            digest = 10,
             starving = 40,
             adultAge = 20,
             divideAt = 170,
