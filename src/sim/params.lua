@@ -25,15 +25,15 @@ return {
     },
 
     food = {
-        start = 300,
+        start = 900,
         spacing = 30,
         spread = 70,
         -- sprout attempts per plant per second
-        growth = 0.05,
+        growth = 0.097,
         radius = 4,
         -- seconds before a sprout can be eaten; it spreads all the while, so grazing
         -- cannot outrun regrowth
-        ripen = 10,
+        ripen = 45,
     },
 
     -- the same limits for founders and every later generation
@@ -87,14 +87,14 @@ return {
 
     species = {
         herbivore = {
-            start = 100,
+            start = 80,
             lifespan = 90,
             lifespanSpread = 0.1,
             energy = 60,
             -- at this energy an animal is sated
             full = 100,
             -- energy per plant
-            meal = 20,
+            meal = 26,
             -- below this a cell lets go of its colony
             starving = 25,
             adultAge = 10,
@@ -103,25 +103,25 @@ return {
             -- energy each parent gives in a gene exchange
             exchangeCost = 20,
             genes = { "speed", "size", "sight", "stickiness", "caution" },
-            founder = { speed = 50, size = 6, sight = 90, stickiness = 0.2, caution = 60 },
+            founder = { speed = 50, size = 6, sight = 90, stickiness = 0.4, caution = 72 },
         },
         predator = {
             start = 10,
-            lifespan = 150,
+            lifespan = 170,
             lifespanSpread = 0.1,
             energy = 90,
             full = 150,
             -- energy per unit of prey size
-            meal = 8,
+            meal = 21,
             -- seconds after a swallow without hunting; keeps a boom of predators from
             -- wiping out the prey
-            digest = 10,
+            digest = 25,
             starving = 40,
-            adultAge = 20,
+            adultAge = 46,
             divideAt = 170,
             exchangeCost = 30,
             genes = { "speed", "size", "sight", "stickiness" },
-            founder = { speed = 70, size = 9, sight = 120, stickiness = 0.2 },
+            founder = { speed = 66, size = 9, sight = 145, stickiness = 0.2 },
         },
     },
 }
