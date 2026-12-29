@@ -44,8 +44,14 @@ return function()
         children = { button, toggle, slider },
     })
     local draws = 0
+    local states = { {}, { hovered = true }, { hovered = true, pressed = true } }
     stack.push({
         draw = function()
+            local state = states[draws % #states + 1]
+            for _, child in ipairs(panel.children) do
+                child.hovered, child.pressed = state.hovered, state.pressed
+            end
+            toggle.value = draws % 2 == 0
             panel:draw()
             draws = draws + 1
         end,
@@ -78,9 +84,8 @@ return function()
     click(780, 340)
     slider:mousepressed(700, 430, 1)
     slider:mousereleased(700, 430, 1)
-    love.mousemoved(500, 260)
 
     return function()
-        assert(draws > 0, "widgets were not drawn")
+        assert(draws >= 6, "not every widget state was drawn")
     end
 end

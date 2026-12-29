@@ -32,7 +32,7 @@
 
 ## feat: game view
 
-- [ ] feat: add fonts, theme and localized widgets
+- [x] feat: add fonts, theme and localized widgets
   - Do: M PLUS Rounded 1c Regular and Bold from the google/fonts repository together with OFL.txt in `src/assets/fonts/`; `src/i18n/` with English and a translate function; a theme with the colours from "Look"; button, toggle, slider, panel; screen stack.
   - Done when: the `widgets` smoke scenario draws all widgets and checks that the font has the glyphs `ҐґЄєІіЇї`, and that an unknown translation key is an error.
   - Check: `lovec src --smoke widgets`
