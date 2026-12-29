@@ -44,11 +44,17 @@ return {
         for species, kind in pairs(params.species) do
             local state = empty()
             local animal = add(state, species)
-            animal.energy = 1e9
             assert(math.abs(animal.lifespan - kind.lifespan) <= kind.lifespan * kind.lifespanSpread)
-            run(state, animal.lifespan - 1)
+            -- refilled below the division threshold, so it stays fed and alone
+            local function live(seconds)
+                for _ = 1, math.floor(seconds) do
+                    animal.energy = kind.energy
+                    run(state, 1)
+                end
+            end
+            live(animal.lifespan - 1)
             assert(alive(state, animal), species)
-            run(state, 2)
+            run(state, 3)
             assert(not alive(state, animal), species)
             assert(animal.energy > 0)
         end

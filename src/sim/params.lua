@@ -39,6 +39,20 @@ return {
     -- radians per second of random drift when there is nothing to do
     wanderTurn = 3,
 
+    mutation = {
+        -- largest relative change of a gene at birth
+        shift = 0.05,
+        jump = 0.3,
+        -- per gene
+        jumpChance = 0.05,
+    },
+
+    -- births per second while two adults touch
+    exchangeChance = 0.2,
+
+    -- how many generations of ancestor genes an animal remembers
+    ancestors = 3,
+
     species = {
         herbivore = {
             lifespan = 90,
@@ -48,6 +62,11 @@ return {
             full = 100,
             -- energy per plant
             meal = 20,
+            adultAge = 10,
+            -- full <= divideAt < full + meal, or a sated animal never gets there
+            divideAt = 110,
+            -- energy each parent gives in a gene exchange
+            exchangeCost = 20,
             genes = { "speed", "size", "sight", "stickiness", "caution" },
             founder = { speed = 50, size = 6, sight = 90, stickiness = 0.2, caution = 60 },
         },
@@ -58,6 +77,9 @@ return {
             full = 150,
             -- energy per unit of prey size
             meal = 8,
+            adultAge = 20,
+            divideAt = 170,
+            exchangeCost = 30,
             genes = { "speed", "size", "sight", "stickiness" },
             founder = { speed = 70, size = 9, sight = 120, stickiness = 0.2 },
         },

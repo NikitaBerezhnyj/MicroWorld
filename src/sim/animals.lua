@@ -32,6 +32,8 @@ function animals.add(world, species, x, y, genes)
         age = 0,
         lifespan = kind.lifespan * (1 + (2 * rng.float(world.rng) - 1) * kind.lifespanSpread),
         heading = rng.float(world.rng) * 2 * math.pi,
+        -- genes of earlier generations, newest first
+        ancestors = {},
     }
     world.animals[#world.animals + 1] = animal
     return animal
