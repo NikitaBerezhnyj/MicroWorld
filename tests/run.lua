@@ -5,7 +5,7 @@ local function testFiles()
     local windows = package.config:sub(1, 1) == "\\"
     local command = windows
         and ('dir /b "%s\\test_*.lua" 2>nul'):format((dir:gsub("/", "\\")))
-        or ('ls "%s" | grep "^test_.*%%.lua$"'):format(dir)
+        or ('ls "%s" | grep "^test_.*\\.lua$"'):format(dir)
     local files = {}
     for name in io.popen(command):lines() do
         files[#files + 1] = dir .. "/" .. name

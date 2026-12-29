@@ -2,7 +2,7 @@
 
 ## chore: project skeleton
 
-- [ ] chore: replace the old game with a new skeleton and test runners
+- [x] chore: replace the old game with a new skeleton and test runners
   - Do: видалити старий `src/` і старі асети. Нові `src/conf.lua`, `src/main.lua` (порожній екран, змінний розмір вікна), `tests/run.lua` (без бібліотек; без аргументу всі `tests/test_*.lua`, з аргументом один файл, відсутній файл або нуль тестів дає код 1), smoke-режим `lovec src --smoke <scenario>` із реєстром сценаріїв: кілька десятків кадрів і вихід; у ньому `love.errorhandler` друкує помилку й виходить з кодом 1, а не показує синій екран; сценарій `boot`. Перший тест `tests/test_skeleton.lua`.
   - Done when: гра запускається, обидва раннери падають на невідомому імені.
   - Check: `luajit tests/run.lua skeleton && lovec src --smoke boot`
