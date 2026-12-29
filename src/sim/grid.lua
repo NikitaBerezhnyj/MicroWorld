@@ -7,9 +7,24 @@ local function cellIndex(value, size, count)
     return max(0, min(count - 1, floor(value / size)))
 end
 
+local function indexOf(cells, item)
+    return cellIndex(item.y, cells.size, cells.rows) * cells.columns
+        + cellIndex(item.x, cells.size, cells.columns)
+end
+
+-- the item must not have moved since it was inserted
+function Grid:remove(item)
+    local cell = self.cells[indexOf(self, item)]
+    for i = 1, cell and #cell or 0 do
+        if cell[i] == item then
+            table.remove(cell, i)
+            return
+        end
+    end
+end
+
 function Grid:insert(item)
-    local index = cellIndex(item.y, self.size, self.rows) * self.columns
-        + cellIndex(item.x, self.size, self.columns)
+    local index = indexOf(self, item)
     local cell = self.cells[index]
     if not cell then
         cell = {}

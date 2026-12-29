@@ -16,6 +16,17 @@ function food.add(world, x, y)
     return plant
 end
 
+function food.remove(world, plant)
+    for i = 1, #world.food do
+        if world.food[i] == plant then
+            table.remove(world.food, i)
+            world.foodGrid:remove(plant)
+            plant.removed = true
+            return
+        end
+    end
+end
+
 function food.scatter(world, count)
     local attempts = count * 20
     while #world.food < count and attempts > 0 do
