@@ -110,9 +110,9 @@ end
 
 -- starts the workers all at once; reading then waits for each in seed order
 local function start(options)
-    local interpreter, first = arg[-1], -1
+    local first = -1
     while arg[first - 1] do first = first - 1 end
-    interpreter = arg[first] or interpreter
+    local interpreter = arg[first]
     local pipes = {}
     for seed = options.first, options.last do
         local command = ('"%s" "%s" --worker %d %d'):format(interpreter, arg[0], seed, options.seconds)

@@ -32,7 +32,7 @@
 
 ## feat: balance
 
-- [ ] feat: add a headless balance report
+- [x] feat: add a headless balance report
   - Do: `tools/balance.lua`: 20 фіксованих seed стандартного світу по 600 с; на кожен — чисельність, час вимирання видів, середні гени, частка тварин у колоніях. Код 0, лише якщо в 16+ запусках усі три види живі в кінці. `--quick`: 2 seed по 60 с, код 0, якщо прогін завершився. `--seeds` і `--seconds` для дослідів. Seed можна рахувати паралельними процесами LuaJIT через `io.popen`. Профілювати, щоб повний прогін вкладався в 5 хвилин.
   - Done when: звіт друкується, критерій відповідає docs/SPEC.md.
   - Check: `luajit tools/balance.lua --quick`
