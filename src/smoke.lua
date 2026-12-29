@@ -4,6 +4,7 @@ local FRAMES = 30
 
 smoke.scenarios = {
     boot = function() end,
+    widgets = function() return require("smoke.widgets")() end,
 }
 
 function smoke.installErrorHandler()
@@ -19,13 +20,16 @@ function smoke.start(name)
     if not scenario then
         error("unknown smoke scenario: " .. tostring(name), 0)
     end
-    scenario()
+    local check = scenario()
 
     local update, frames = love.update, 0
     love.update = function(dt)
         if update then update(dt) end
         frames = frames + 1
-        if frames == FRAMES then love.event.quit(0) end
+        if frames == FRAMES then
+            if check then check() end
+            love.event.quit(0)
+        end
     end
 end
 
