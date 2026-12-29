@@ -84,6 +84,7 @@ return {
 
     species = {
         herbivore = {
+            start = 100,
             lifespan = 90,
             lifespanSpread = 0.1,
             energy = 60,
@@ -102,6 +103,7 @@ return {
             founder = { speed = 50, size = 6, sight = 90, stickiness = 0.2, caution = 60 },
         },
         predator = {
+            start = 10,
             lifespan = 150,
             lifespanSpread = 0.1,
             energy = 90,
