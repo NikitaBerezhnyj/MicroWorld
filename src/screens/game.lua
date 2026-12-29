@@ -3,9 +3,11 @@ local params = require("sim.params")
 local pause = require("screens.pause")
 local scene = require("render.scene")
 local stack = require("screens.stack")
+local theme = require("ui.theme")
+local toolbar = require("ui.toolbar")
 local world = require("sim.world")
 
-local min = math.min
+local floor, max, min, sqrt = math.floor, math.max, math.min, math.sqrt
 
 local START_ZOOM = 1.8
 local WHEEL_ZOOM = 1.15
@@ -16,7 +18,18 @@ local MAX_FRAME = 4 * params.step
 local MAX_STEPS = 16
 -- seconds a frame may spend on the simulation before the rest of its steps are dropped
 local STEP_BUDGET = 0.01
-local SPEED_KEYS = { z = 1, x = 4, c = 16 }
+
+-- world units the pointer travels between two applications of a tool
+local SPACING = {
+    wall = params.wall.cell / 2,
+    erase_wall = params.wall.cell / 2,
+    food = 30,
+    herbivore = 40,
+    predator = 60,
+    remove = params.brush.radius / 2,
+}
+-- tools that change nothing more when repeated, so they also apply right under the pointer
+local EXACT = { wall = true, erase_wall = true, remove = true }
 
 local PAN_KEYS = {
     { "left", "a", -1, 0 },
@@ -24,6 +37,9 @@ local PAN_KEYS = {
     { "up", "w", 0, -1 },
     { "down", "s", 0, 1 },
 }
+
+local SPEED_KEYS = {}
+for _, speed in ipairs(toolbar.speeds) do SPEED_KEYS[speed.hotkey] = speed.value end
 
 local Game = {}
 Game.__index = Game
@@ -34,6 +50,7 @@ function Game:update(dt)
             self.camera:pan(pan[3] * KEY_SPEED * dt, pan[4] * KEY_SPEED * dt)
         end
     end
+    self:paint()
     if not self.paused then self:advance(dt) end
     self.scene:update(dt)
 end
@@ -56,23 +73,97 @@ function Game:togglePause()
     self.paused = not self.paused
 end
 
+-- choosing the active tool again puts it away
+function Game:selectTool(name)
+    self.tool = self.tool ~= name and name or nil
+    self.stroke = nil
+end
+
+function Game:setFoodGrowth(factor)
+    world.setFoodGrowth(self.state, factor)
+end
+
+function Game:apply(tool, x, y)
+    if tool == "wall" or tool == "erase_wall" then
+        world.setWall(self.state, x, y, tool == "wall")
+    elseif tool == "remove" then
+        world.removeAt(self.state, x, y, params.brush.radius)
+    else
+        world.sprinkle(self.state, tool, x, y, params.brush.radius)
+    end
+end
+
+-- carries the held tool along the way the pointer has gone over the world
+function Game:paint()
+    local stroke = self.stroke
+    if not stroke or self.toolbar:contains(self.pointerX, self.pointerY) then return end
+    local tool = self.tool
+    local x, y = self.camera:toWorld(self.pointerX, self.pointerY)
+    if not stroke.x then
+        stroke.x, stroke.y = x, y
+        return self:apply(tool, x, y)
+    end
+    local spacing = SPACING[tool]
+    local dx, dy = x - stroke.x, y - stroke.y
+    local distance = sqrt(dx * dx + dy * dy)
+    local ux, uy = dx / max(distance, spacing), dy / max(distance, spacing)
+    for _ = 1, floor(distance / spacing) do
+        stroke.x, stroke.y = stroke.x + ux * spacing, stroke.y + uy * spacing
+        self:apply(tool, stroke.x, stroke.y)
+    end
+    if EXACT[tool] then self:apply(tool, x, y) end
+end
+
+-- the outline of what the held tool would touch
+function Game:drawPointer()
+    local x, y = self.pointerX, self.pointerY
+    if not self.tool or not x or self.toolbar:contains(x, y) then return end
+    local zoom = self.camera.zoom
+    love.graphics.setColor(theme.colors.panel)
+    love.graphics.setLineWidth(2)
+    if self.tool == "wall" or self.tool == "erase_wall" then
+        local size = params.wall.cell
+        local worldX, worldY = self.camera:toWorld(x, y)
+        local left, top = floor(worldX / size) * size, floor(worldY / size) * size
+        love.graphics.rectangle("line", x + (left - worldX) * zoom, y + (top - worldY) * zoom,
+            size * zoom, size * zoom, 4)
+    else
+        love.graphics.circle("line", x, y, params.brush.radius * zoom)
+    end
+end
+
 function Game:draw()
     -- the window may have changed its size
     self.camera:clamp()
     self.scene:draw(self.camera, self.pending / params.step)
+    self:drawPointer()
+    self.toolbar:draw()
 end
 
--- the left button is left free for tools
-function Game:mousepressed(_, _, button)
-    if button == 2 or button == 3 then self.dragging = button end
+-- a press belongs to whatever it landed on until the button is released
+function Game:mousepressed(x, y, button)
+    self.pointerX, self.pointerY = x, y
+    if button == 2 or button == 3 then
+        self.dragging = button
+    elseif self.toolbar:contains(x, y) then
+        self.toolbar:mousepressed(x, y, button)
+    elseif button == 1 and self.tool then
+        self.stroke = {}
+        self:paint()
+    end
 end
 
-function Game:mousereleased(_, _, button)
+function Game:mousereleased(x, y, button)
+    self.toolbar:mousereleased(x, y, button)
+    if button == 1 then self.stroke = nil end
     if button == self.dragging then self.dragging = nil end
 end
 
-function Game:mousemoved(_, _, dx, dy)
+function Game:mousemoved(x, y, dx, dy)
+    self.pointerX, self.pointerY = x, y
+    self.toolbar:mousemoved(x, y)
     if self.dragging then self.camera:pan(-dx, -dy) end
+    self:paint()
 end
 
 function Game:wheelmoved(_, y)
@@ -81,13 +172,16 @@ end
 
 function Game:keypressed(key)
     if key == "escape" then
-        -- the release will go to the pause screen
-        self.dragging = nil
+        -- the releases will go to the pause screen
+        self.dragging, self.stroke = nil, nil
+        self.toolbar:release()
         stack.push(pause.new())
     elseif key == "space" then
         self:togglePause()
     elseif SPEED_KEYS[key] then
         self:setSpeed(SPEED_KEYS[key])
+    elseif toolbar.tools[tonumber(key)] then
+        self:selectTool(toolbar.tools[tonumber(key)])
     end
 end
 
@@ -102,15 +196,18 @@ function game.standard(seed)
 end
 
 function game.new(state)
-    return setmetatable({
+    local screen = setmetatable({
         state = state,
         scene = scene.new(state),
-        camera = camera.new(state.width, state.height, START_ZOOM),
+        camera = camera.new(state.width, state.height, START_ZOOM, toolbar.height),
+        foodGrowth = state.foodGrowth,
         pending = 0,
         speed = 1,
         paused = false,
         budget = STEP_BUDGET,
     }, Game)
+    screen.toolbar = toolbar.new(screen)
+    return screen
 end
 
 return game

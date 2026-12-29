@@ -44,11 +44,28 @@ function Button:draw()
     elseif self.hovered then
         fill = colors.background
     end
+    if self.selected then fill = colors.background end
     local sink = self.pressed and 2 or 0
     love.graphics.setColor(fill)
     love.graphics.rectangle("fill", self.x, self.y + sink, self.w, self.h - sink, theme.radius)
-    write(i18n.t(self.key), "bold", 18, colors.panel,
-        self.x, self.y + (self.h + sink) / 2, self.w, "center")
+    if self.selected then
+        love.graphics.setColor(colors.background)
+        love.graphics.setLineWidth(3)
+        love.graphics.rectangle("line", self.x - 4, self.y - 4, self.w + 8, self.h + 8, theme.radius + 4)
+    end
+    local x, middle = self.x + self.w / 2, self.y + (self.h + sink) / 2
+    if self.icon then
+        -- a label under the icon takes the lower part of the button
+        self.icon(x, self.key and middle - 8 or middle)
+        if self.key then
+            write(i18n.t(self.key), "regular", 13, colors.panel, self.x, middle + 16, self.w, "center")
+        end
+    else
+        write(i18n.t(self.key), "bold", 18, colors.panel, self.x, middle, self.w, "center")
+    end
+    if self.hint then
+        write(self.hint, "regular", 10, colors.track, self.x, self.y + 11 + sink, self.w - 9, "right")
+    end
 end
 
 local Toggle = setmetatable({}, Button)
@@ -136,6 +153,7 @@ end
 local widgets = {}
 
 -- every widget takes x, y, w, h; button, toggle and slider also take an i18n key
+-- a button may also take icon(x, y), a key hint and a selected flag; with an icon the key is optional
 function widgets.button(options)
     return setmetatable(options, Button)
 end

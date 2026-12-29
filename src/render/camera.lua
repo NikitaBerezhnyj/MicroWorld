@@ -13,10 +13,14 @@ end
 
 function Camera:clamp()
     local width, height = love.graphics.getDimensions()
+    -- the strip at the bottom is covered, so the world is kept in view above it
+    height = height - self.inset
+    local shift = self.inset / 2
     local fit = min(width / self.width, height / self.height)
     self.zoom = max(min(fit, MAX_ZOOM), min(MAX_ZOOM, self.zoom))
     self.x = axis(self.x, width / self.zoom, self.width)
-    self.y = axis(self.y, height / self.zoom, self.height)
+    shift = shift / self.zoom
+    self.y = axis(self.y - shift, height / self.zoom, self.height) + shift
 end
 
 function Camera:toWorld(screenX, screenY)
@@ -62,9 +66,10 @@ end
 
 local camera = {}
 
-function camera.new(width, height, zoom)
+-- inset is the height of the interface over the bottom of the window
+function camera.new(width, height, zoom, inset)
     local result = setmetatable({
-        width = width, height = height, x = width / 2, y = height / 2, zoom = zoom,
+        width = width, height = height, x = width / 2, y = height / 2, zoom = zoom, inset = inset or 0,
     }, Camera)
     result:clamp()
     return result

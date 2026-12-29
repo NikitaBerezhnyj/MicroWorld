@@ -5,4 +5,13 @@ return {
     ["pause.resume"] = "Resume",
     ["settings.fullscreen"] = "Full screen",
     ["tools.food_growth"] = "Food growth",
+    ["tool.wall"] = "Wall",
+    ["tool.erase_wall"] = "Erase wall",
+    ["tool.food"] = "Food",
+    ["tool.herbivore"] = "Herbivore",
+    ["tool.predator"] = "Predator",
+    ["tool.remove"] = "Remove",
+    ["speed.1"] = "×1",
+    ["speed.4"] = "×4",
+    ["speed.16"] = "×16",
 }
