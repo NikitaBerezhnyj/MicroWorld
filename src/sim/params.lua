@@ -50,7 +50,7 @@ return {
     -- births per second while two adults touch
     exchangeChance = 0.2,
 
-    -- how many generations of ancestor genes an animal remembers
+    -- how many ancestor gene sets an animal remembers
     ancestors = 3,
 
     species = {

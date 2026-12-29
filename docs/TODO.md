@@ -17,7 +17,7 @@
   - Do: травоїдні й хижаки за «Тварини»: вік, енергія, гени з цінами, пошук їжі, втеча, полювання, ситість. Однакові межі генів для всіх поколінь.
   - Done when: `tests/test_animals.lua` покриває голодну смерть, смерть від віку, їжу, полювання за розміром, ціну швидкості й зору.
   - Check: `luajit tests/run.lua animals`
-- [ ] feat: add division, gene exchange and mutation
+- [x] feat: add division, gene exchange and mutation
   - Do: «Розмноження». Кожна тварина пам'ятає гени кількох останніх предків.
   - Done when: `tests/test_reproduction.lua` перевіряє поділ енергії, середні гени, величину мутацій і межі.
   - Check: `luajit tests/run.lua reproduction`
