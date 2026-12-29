@@ -1,5 +1,7 @@
 local grid = require("sim.grid")
+local params = require("sim.params")
 local rng = require("sim.rng")
+local world = require("sim.world")
 
 local function draws(seed)
     local generator, values = rng.new(seed), {}
@@ -7,7 +9,96 @@ local function draws(seed)
     return values
 end
 
+local function run(state, seconds)
+    for _ = 1, math.floor(seconds / params.step + 0.5) do world.step(state) end
+end
+
+local function distance(a, b)
+    return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2)
+end
+
+local function assertSparse(food)
+    for i = 1, #food do
+        for j = i + 1, #food do
+            assert(distance(food[i], food[j]) >= params.food.spacing, "plants are too close")
+        end
+    end
+end
+
+local function assertSame(a, b)
+    assert(a.rng.state == b.rng.state)
+    assert(#a.food == #b.food)
+    for i = 1, #a.food do
+        assert(a.food[i].x == b.food[i].x and a.food[i].y == b.food[i].y)
+    end
+end
+
+local small = { seed = 3, width = 300, height = 200, food = 5 }
+
 return {
+    ["same seed gives the same world"] = function()
+        local first = world.new({ seed = 11 })
+        run(first, 30)
+        local second = world.new({ seed = 11 })
+        local other = world.new({ seed = 12 })
+        for _ = 1, math.floor(30 / params.step + 0.5) do
+            world.step(second)
+            world.step(other)
+        end
+        assertSame(first, second)
+        assert(first.rng.state ~= other.rng.state)
+        assert(first.food[1].x ~= other.food[1].x)
+    end,
+
+    ["default world has the standard size and starting food"] = function()
+        local state = world.new({ seed = 1 })
+        assert(state.width == params.world.width and state.height == params.world.height)
+        assert(#state.food == params.food.start)
+        assertSparse(state.food)
+    end,
+
+    ["new plants grow next to existing ones"] = function()
+        local state = world.new({ seed = 5, food = 1 })
+        run(state, 300)
+        assert(#state.food > 10, #state.food)
+        for i = 2, #state.food do
+            local nearest = math.huge
+            for j = 1, i - 1 do
+                nearest = math.min(nearest, distance(state.food[i], state.food[j]))
+            end
+            assert(nearest <= params.food.spread + 1e-9, nearest)
+        end
+    end,
+
+    ["space limits food density"] = function()
+        local state = world.new(small)
+        run(state, 600)
+        local full = #state.food
+        run(state, 600)
+        assert(full > 20, full)
+        assert(#state.food - full <= full * 0.1, "food keeps growing")
+        assertSparse(state.food)
+        for _, plant in ipairs(state.food) do
+            assert(plant.x >= 0 and plant.x <= small.width)
+            assert(plant.y >= 0 and plant.y <= small.height)
+        end
+    end,
+
+    ["food cannot be added on top of food or outside the world"] = function()
+        local state = world.new({ seed = 1, food = 0 })
+        assert(world.addFood(state, 100, 100))
+        assert(not world.addFood(state, 101, 100))
+        assert(not world.addFood(state, -1, 100))
+        assert(not world.addFood(state, 100, state.height + 1))
+        assert(#state.food == 1)
+    end,
+
+    ["eaten out food never comes back by itself"] = function()
+        local state = world.new({ seed = 1, food = 0 })
+        run(state, 120)
+        assert(#state.food == 0)
+    end,
+
     ["grid finds the same neighbours as a full scan"] = function()
         local generator, items = rng.new(7), {}
         local cells = grid.new(500, 300, 64)

@@ -9,7 +9,7 @@
 
 ## feat: simulation core
 
-- [ ] feat: add the world, seeded randomness and growing food
+- [x] feat: add the world, seeded randomness and growing food
   - Do: `src/sim/`: генератор випадковості зі станом у світі, світ із фіксованим кроком, просторова сітка для пошуку сусідів, їжа за docs/SPEC.md «Їжа». Параметри всіх правил зібрані в одному файлі.
   - Done when: тести `tests/test_world.lua` перевіряють відтворюваність за seed і ріст їжі з обмеженням густоти.
   - Check: `luajit tests/run.lua world`
