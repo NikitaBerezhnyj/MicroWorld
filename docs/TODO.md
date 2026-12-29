@@ -40,7 +40,7 @@
   - Do: game screen with the standard world: bodies per "Look", walls, colonies, birth and death effects, camera with panning and zoom, pause on Esc.
   - Done when: the world lives on screen and genes are visible on the body. Look at a screenshot and fix what reads poorly. Smoke scenario `world`.
   - Check: `lovec src --smoke world`
-- [ ] feat: add time controls and player tools
+- [x] feat: add time controls and player tools
   - Do: "Tools and time": toolbar, brushes, pause, ×1/×4/×16 with a cap on steps per frame, food growth slider, hotkeys. Player actions go through `src/sim/` functions.
   - Done when: the `tools` smoke scenario applies every tool and speed and checks the world state.
   - Check: `lovec src --smoke tools`
