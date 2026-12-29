@@ -1,6 +1,7 @@
 local grid = require("sim.grid")
 local params = require("sim.params")
 local rng = require("sim.rng")
+local walls = require("sim.walls")
 
 local sqrt, max, min = math.sqrt, math.max, math.min
 
@@ -77,8 +78,10 @@ function colonies.keep(world, parent, child)
         dx, dy, length = math.cos(child.heading), math.sin(child.heading), 1
     end
     local reach = (parent.genes.size + child.genes.size) / length
-    child.x = max(0, min(world.width, parent.x + dx * reach))
-    child.y = max(0, min(world.height, parent.y + dy * reach))
+    x = max(0, min(world.width, parent.x + dx * reach))
+    y = max(0, min(world.height, parent.y + dy * reach))
+    if walls.overlap(world, x, y, child.genes.size) > 0 then return end
+    child.x, child.y = x, y
     colonies.bond(parent, child)
 end
 

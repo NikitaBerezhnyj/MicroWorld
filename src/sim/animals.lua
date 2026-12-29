@@ -3,6 +3,7 @@ local food = require("sim.food")
 local grid = require("sim.grid")
 local params = require("sim.params")
 local rng = require("sim.rng")
+local walls = require("sim.walls")
 
 local cos, sin, sqrt, atan2, min, max = math.cos, math.sin, math.sqrt, math.atan2, math.min, math.max
 
@@ -24,11 +25,15 @@ function animals.add(world, species, x, y, genes)
         return nil
     end
     local kind = params.species[species]
+    genes = animals.clampGenes(species, genes or {})
+    if walls.overlap(world, x, y, genes.size) > 0 then
+        return nil
+    end
     local animal = {
         species = species,
         x = x,
         y = y,
-        genes = animals.clampGenes(species, genes or {}),
+        genes = genes,
         energy = kind.energy,
         age = 0,
         lifespan = kind.lifespan * (1 + (2 * rng.float(world.rng) - 1) * kind.lifespanSpread),
@@ -43,8 +48,12 @@ function animals.add(world, species, x, y, genes)
 end
 
 function animals.scatter(world, species, count)
-    for _ = 1, count do
-        animals.add(world, species, rng.float(world.rng) * world.width, rng.float(world.rng) * world.height)
+    local attempts, added = count * 20, 0
+    while added < count and attempts > 0 do
+        if animals.add(world, species, rng.float(world.rng) * world.width, rng.float(world.rng) * world.height) then
+            added = added + 1
+        end
+        attempts = attempts - 1
     end
 end
 
@@ -145,6 +154,16 @@ local function move(world, group, heading, reach)
     -- turn back from the edge instead of pushing against it
     if clampedX ~= dx then heading = math.pi - heading end
     if clampedY ~= dy then heading = -heading end
+    if world.wallCount > 0 and distance > 0 then
+        local x, y = walls.slide(world, group.cells, clampedX, clampedY,
+            -left, world.width - right, -top, world.height - bottom)
+        if x * x + y * y < (0.3 * distance) ^ 2 then
+            heading = heading + math.pi + (rng.float(world.rng) - 0.5) * math.pi
+        elseif x ~= clampedX or y ~= clampedY then
+            heading = atan2(y, x)
+        end
+        clampedX, clampedY = x, y
+    end
     for _, animal in ipairs(group.cells) do
         animal.x, animal.y = animal.x + clampedX, animal.y + clampedY
         animal.heading = heading

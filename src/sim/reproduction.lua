@@ -3,6 +3,7 @@ local colonies = require("sim.colonies")
 local grid = require("sim.grid")
 local params = require("sim.params")
 local rng = require("sim.rng")
+local walls = require("sim.walls")
 
 local reproduction = {}
 
@@ -24,8 +25,15 @@ local function lineage(first, second)
 end
 
 local function birth(world, parent, genes, energy, ancestors)
-    local child = animals.add(world, parent.species, parent.x, parent.y,
-        mutate(world.rng, parent.species, genes))
+    genes = animals.clampGenes(parent.species, mutate(world.rng, parent.species, genes))
+    -- a child bigger than its parent may have to step away from a wall
+    local _, pushX, pushY = walls.overlap(world, parent.x, parent.y, genes.size)
+    local child = animals.add(world, parent.species, parent.x + pushX, parent.y + pushY, genes)
+    if not child then
+        -- no room for the bigger body, so it is born no bigger than its parent
+        genes.size = parent.genes.size
+        child = animals.add(world, parent.species, parent.x, parent.y, genes)
+    end
     child.energy = energy
     child.ancestors = ancestors
     return child

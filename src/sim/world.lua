@@ -5,11 +5,34 @@ local grid = require("sim.grid")
 local params = require("sim.params")
 local reproduction = require("sim.reproduction")
 local rng = require("sim.rng")
+local walls = require("sim.walls")
 
 local world = {}
 
 world.addFood = food.add
 world.addAnimal = animals.add
+
+-- paints or erases the wall cell at a point; a wall never goes over an animal
+function world.setWall(state, x, y, present)
+    if x < 0 or y < 0 or x >= state.width or y >= state.height then return false end
+    local column, row = walls.cellAt(state, x, y)
+    local before = walls.has(state, column, row)
+    walls.set(state, column, row, present)
+    if not present or before then return true end
+    for _, animal in ipairs(state.animals) do
+        if walls.overlap(state, animal.x, animal.y, animal.genes.size) > 0 then
+            walls.set(state, column, row, false)
+            return false
+        end
+    end
+    for i = #state.food, 1, -1 do
+        local plant = state.food[i]
+        if walls.overlap(state, plant.x, plant.y, params.food.radius) > 0 then
+            food.remove(state, plant)
+        end
+    end
+    return true
+end
 
 function world.new(settings)
     local width = settings.width or params.world.width
@@ -18,6 +41,8 @@ function world.new(settings)
         width = width,
         height = height,
         rng = rng.new(settings.seed),
+        walls = {},
+        wallCount = 0,
         food = {},
         foodGrid = grid.new(width, height, params.gridCell),
         animals = {},

@@ -1,5 +1,6 @@
 local params = require("sim.params")
 local rng = require("sim.rng")
+local walls = require("sim.walls")
 
 local food = {}
 
@@ -7,6 +8,7 @@ local function any() return true end
 
 function food.add(world, x, y)
     if x < 0 or y < 0 or x > world.width or y > world.height
+        or walls.overlap(world, x, y, params.food.radius) > 0
         or world.foodGrid:each(x, y, params.food.spacing, any) then
         return nil
     end

@@ -6,6 +6,9 @@ return {
 
     gridCell = 64,
 
+    -- a one-cell gap lets through bodies of radius up to half of this
+    wall = { cell = 20 },
+
     food = {
         start = 300,
         spacing = 30,
