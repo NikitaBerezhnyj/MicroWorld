@@ -5,6 +5,7 @@ local FRAMES = 30
 smoke.scenarios = {
     boot = function() end,
     widgets = function() return require("smoke.widgets")() end,
+    world = function() return require("smoke.world")() end,
 }
 
 function smoke.installErrorHandler()

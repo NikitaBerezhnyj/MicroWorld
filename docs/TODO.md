@@ -36,7 +36,7 @@
   - Do: M PLUS Rounded 1c Regular and Bold from the google/fonts repository together with OFL.txt in `src/assets/fonts/`; `src/i18n/` with English and a translate function; a theme with the colours from "Look"; button, toggle, slider, panel; screen stack.
   - Done when: the `widgets` smoke scenario draws all widgets and checks that the font has the glyphs `ҐґЄєІіЇї`, and that an unknown translation key is an error.
   - Check: `lovec src --smoke widgets`
-- [ ] feat: draw the world with gene-driven bodies and a camera
+- [x] feat: draw the world with gene-driven bodies and a camera
   - Do: game screen with the standard world: bodies per "Look", walls, colonies, birth and death effects, camera with panning and zoom, pause on Esc.
   - Done when: the world lives on screen and genes are visible on the body. Look at a screenshot and fix what reads poorly. Smoke scenario `world`.
   - Check: `lovec src --smoke world`
