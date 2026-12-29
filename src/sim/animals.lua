@@ -50,7 +50,10 @@ end
 function animals.scatter(world, species, count)
     local attempts, added = count * 20, 0
     while added < count and attempts > 0 do
-        if animals.add(world, species, rng.float(world.rng) * world.width, rng.float(world.rng) * world.height) then
+        local animal = animals.add(world, species, rng.float(world.rng) * world.width, rng.float(world.rng) * world.height)
+        if animal then
+            -- founders of one age would all die of it at once
+            animal.age = rng.float(world.rng) * animal.lifespan
             added = added + 1
         end
         attempts = attempts - 1
