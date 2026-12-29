@@ -1,13 +1,28 @@
+-- about three times the area of a 1280×720 window
+local medium = { width = 2220, height = 1240 }
+
 return {
     step = 1 / 30,
 
-    -- about three times the area of a 1280×720 window
-    world = { width = 2220, height = 1248 },
+    world = medium,
+    sizes = {
+        small = { width = 1280, height = 720 },
+        medium = medium,
+        large = { width = 3140, height = 1760 },
+    },
 
     gridCell = 64,
 
     -- a one-cell gap lets through bodies of radius up to half of this
-    wall = { cell = 20 },
+    wall = {
+        cell = 20,
+        -- rough side of a chamber
+        chamber = 300,
+        -- part of a world with random walls that they cover
+        randomShare = 0.08,
+        -- length of one random wall, in cells
+        strip = { min = 3, max = 10 },
+    },
 
     food = {
         start = 300,

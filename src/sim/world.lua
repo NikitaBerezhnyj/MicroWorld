@@ -2,6 +2,7 @@ local animals = require("sim.animals")
 local colonies = require("sim.colonies")
 local food = require("sim.food")
 local grid = require("sim.grid")
+local mapgen = require("sim.mapgen")
 local params = require("sim.params")
 local reproduction = require("sim.reproduction")
 local rng = require("sim.rng")
@@ -34,9 +35,11 @@ function world.setWall(state, x, y, present)
     return true
 end
 
+-- size is "small", "medium" or "large"; walls is "empty", "random" or "rooms"
 function world.new(settings)
-    local width = settings.width or params.world.width
-    local height = settings.height or params.world.height
+    local size = params.sizes[settings.size or "medium"]
+    local width = settings.width or size.width
+    local height = settings.height or size.height
     local state = {
         width = width,
         height = height,
@@ -47,6 +50,7 @@ function world.new(settings)
         foodGrid = grid.new(width, height, params.gridCell),
         animals = {},
     }
+    mapgen[settings.walls or "empty"](state)
     food.scatter(state, settings.food or params.food.start)
     animals.scatter(state, "herbivore", settings.herbivores or 0)
     animals.scatter(state, "predator", settings.predators or 0)
