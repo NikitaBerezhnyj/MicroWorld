@@ -13,7 +13,7 @@
   - Do: `src/sim/`: генератор випадковості зі станом у світі, світ із фіксованим кроком, просторова сітка для пошуку сусідів, їжа за docs/SPEC.md «Їжа». Параметри всіх правил зібрані в одному файлі.
   - Done when: тести `tests/test_world.lua` перевіряють відтворюваність за seed і ріст їжі з обмеженням густоти.
   - Check: `luajit tests/run.lua world`
-- [ ] feat: add animals with energy, genes and hunting
+- [x] feat: add animals with energy, genes and hunting
   - Do: травоїдні й хижаки за «Тварини»: вік, енергія, гени з цінами, пошук їжі, втеча, полювання, ситість. Однакові межі генів для всіх поколінь.
   - Done when: `tests/test_animals.lua` покриває голодну смерть, смерть від віку, їжу, полювання за розміром, ціну швидкості й зору.
   - Check: `luajit tests/run.lua animals`
