@@ -1,49 +1,49 @@
 # MicroWorld
 
-Мова симуляції. У дужках назва в коді.
+The language of the simulation. The name in code is in parentheses.
 
 ## Language
 
-**Світ** (world):
-Обмежений простір зі стінами та всім живим, повністю визначений налаштуваннями й seed.
-_Avoid_: карта, рівень
+**World** (world):
+A bounded space with walls and everything alive, fully defined by the settings and the seed.
+_Avoid_: map, level
 
-**Організм** (organism):
-Будь-що живе: **Їжа** або **Тварина**.
+**Organism** (organism):
+Anything alive: **Food** or an **Animal**.
 
-**Їжа** (food):
-Нерухома рослина без генів, яку їдять **Травоїдні**.
+**Food** (food):
+A motionless plant without genes, eaten by **Herbivores**.
 
-**Тварина** (animal):
-**Травоїдний** або **Хижак**; має **Енергію**, вік і **Гени**.
-_Avoid_: істота, creature
+**Animal** (animal):
+A **Herbivore** or a **Predator**; has **Energy**, age and **Genes**.
+_Avoid_: being, creature
 
-**Травоїдний** (herbivore):
-Тварина, що їсть **Їжу**.
+**Herbivore** (herbivore):
+An animal that eats **Food**.
 
-**Хижак** (predator):
-Тварина, що їсть **Травоїдних**.
+**Predator** (predator):
+An animal that eats **Herbivores**.
 
-**Енергія** (energy):
-Запас, який тварина витрачає на життя й поповнює їжею. Не те саме, що вік.
-_Avoid_: lifespan, здоров'я
+**Energy** (energy):
+The reserve an animal spends on living and replenishes by eating. Not the same as age.
+_Avoid_: lifespan, health
 
-**Ген** (gene):
-Спадкова числова риса тварини.
-_Avoid_: стат, drive
+**Gene** (gene):
+An inherited numeric trait of an animal.
+_Avoid_: stat, drive
 
-**Поділ** (division):
-Народження нащадка від однієї тварини.
+**Division** (division):
+The birth of a child from one animal.
 
-**Обмін генами** (gene exchange):
-Народження нащадка від двох тварин одного виду з середніми генами.
+**Gene exchange** (gene exchange):
+The birth of a child from two animals of one species with averaged genes.
 
-**Мутація** (mutation):
-Випадковий зсув генів при народженні.
+**Mutation** (mutation):
+A random shift of genes at birth.
 
-**Колонія** (colony):
-Група злиплих тварин одного виду, що рухається разом і ділить їжу.
-_Avoid_: зграя, стадо
+**Colony** (colony):
+A group of stuck-together animals of one species that moves as one and shares food.
+_Avoid_: pack, herd
 
-**Стіна** (wall):
-Клітинка світу, крізь яку не можна пройти.
+**Wall** (wall):
+A world cell that cannot be passed through.

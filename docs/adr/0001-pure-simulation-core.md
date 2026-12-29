@@ -1,3 +1,3 @@
-# Симуляція окремо від LÖVE
+# Simulation separate from LÖVE
 
-`src/sim/` не використовує `love.*`, рахує фіксованими кроками й має власний генератор випадковості в стані світу. Без цього баланс не перевірити без графіки, а seed і збереження не відтворюють світ. Ціна: фізику й випадковість пишемо самі.
+`src/sim/` does not use `love.*`, advances in fixed steps and keeps its own random generator in the world state. Without this, balance cannot be checked without graphics, and seeds and saves do not reproduce the world. Cost: we write physics and randomness ourselves.

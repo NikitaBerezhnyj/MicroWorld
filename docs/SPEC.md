@@ -1,79 +1,79 @@
 # MicroWorld
 
 ## Goal
-Гра-пісочниця про маленький світ із трьома видами: їжа, травоїдні, хижаки. Гравець не керує істотами, а змінює середовище й спостерігає за відбором. Перша версія одразу повна, разом із колоніями. Старий код переписується повністю, включно з UI.
+A sandbox game about a small world with three species: food, herbivores, predators. The player does not control the creatures but changes the environment and watches selection at work. The first version is complete from the start, colonies included. The old code is rewritten entirely, UI included.
 
-**Готово, коли:**
-- у стандартному світі на ×1 щонайменше в 16 запусках із 20 всі три види живі після 10 хвилин симуляції;
-- 500 організмів ідуть на 60 FPS.
+**Done when:**
+- in the standard world at ×1, all three species are alive after 10 minutes of simulation in at least 16 runs out of 20;
+- 500 organisms run at 60 FPS.
 
-Баланс досягається правилами й параметрами. Не можна підсипати тварин, ставити жорсткі ліміти чисельності чи вимикати гени, мутації, ціни або колонії, щоб пройти перевірку.
+Balance is achieved through rules and parameters. Passing the check by adding animals from outside, setting hard population limits, or turning off genes, mutations, costs or colonies is not allowed.
 
 ## Features
 
-### Їжа
-- Нерухомі рослини без генів. Нова виростає поруч із наявною, тож виникають пасовища.
-- Місце обмежує густоту. Само по собі ніщо не з'являється: якщо з'їли всю їжу, вона повернеться лише пензлем гравця.
+### Food
+- Motionless plants without genes. A new one grows next to an existing one, so pastures appear.
+- Space limits density. Nothing appears on its own: if all food is eaten, it returns only through the player's brush.
 
-### Тварини
-- Окремо вік і енергія. Тривалість життя стала для виду з невеликим розкидом.
-- Рух, зір і розмір коштують енергії. Без енергії тварина гине. Сита не їсть і не полює.
-- Гени: швидкість, розмір, зір, липкість; у травоїдних ще обережність (з якої відстані тікати).
-- Швидкість і зір коштують енергії. Великий повільніший, але його важче з'їсти. Хижак ковтає лише здобич, меншу за себе.
+### Animals
+- Age and energy are separate. Lifespan is constant per species with a small spread.
+- Movement, sight and size cost energy. An animal without energy dies. A fed one neither eats nor hunts.
+- Genes: speed, size, sight, stickiness; herbivores also have caution (the distance at which they flee).
+- Speed and sight cost energy. A large one is slower but harder to eat. A predator swallows only prey smaller than itself.
 
-### Розмноження
-- Поділ: накопичивши енергію, тварина ділиться, енергія ділиться між двома.
-- Обмін генами: двоє дорослих одного виду при зустрічі інколи дають нащадка з середніми генами, обидва платять енергією.
-- Мутація при кожному народженні: невеликий зсув генів (близько ±5%), зрідка стрибок (близько ±30%). Гени тримаються в заданих межах, однакових для засновників і нащадків.
+### Reproduction
+- Division: having stored enough energy, an animal splits and the energy is divided between the two.
+- Gene exchange: two adults of one species that meet occasionally produce a child with averaged genes; both pay energy.
+- Mutation at every birth: a small gene shift (about ±5%), rarely a jump (about ±30%). Genes stay within set bounds, the same for founders and descendants.
 
-### Колонії
-- Липкі клітини одного виду чіпляються одна до одної. Після поділу нащадок може лишитися в колонії, це залежить від липкості.
-- Колонія повільна й ділить їжу між клітинами, тож завелика голодує і розпадається.
-- Травоїдні: клітину з достатньо великої колонії хижак не може з'їсти, але великий хижак відриває клітину з краю.
-- Хижаки: розміри клітин колонії додаються, тож разом вони ковтають більшу здобич і ламають великі колонії.
-- Колонії виникають самі, гравець їх не будує.
+### Colonies
+- Sticky cells of one species cling to each other. After division the child may stay in the colony, depending on stickiness.
+- A colony is slow and shares food between its cells, so an oversized one starves and falls apart.
+- Herbivores: a predator cannot eat a cell of a large enough colony, but a large predator tears a cell off the edge.
+- Predators: the sizes of colony cells add up, so together they swallow larger prey and break large colonies.
+- Colonies arise on their own; the player does not build them.
 
-### Стіни і новий світ
-- Стіни лежать на сітці, блокують рух, але не зір. Вузький прохід пускає лише малих.
-- Генерація: порожній світ, випадкові стіни, камери з вузькими проходами.
-- Налаштування: тип, розмір (три варіанти), стартова кількість кожного виду, seed. Той самий seed і налаштування дають той самий світ.
-- Стандартний світ (для балансу й «New world» за замовчуванням): порожній, середнього розміру, приблизно утричі більший за вікно 1280×720.
+### Walls and new world
+- Walls lie on a grid and block movement but not sight. A narrow passage lets only small ones through.
+- Generation: empty world, random walls, chambers with narrow passages.
+- Settings: type, size (three options), starting count of each species, seed. The same seed and settings give the same world.
+- Standard world (for balance and the "New world" default): empty, medium size, about three times larger than a 1280×720 window.
 
-### Інструменти й час
-- Малювати і стирати стіни; пензлем додавати їжу, травоїдних, хижаків і прибирати їх.
-- Пауза, ×1, ×4, ×16. Якщо машина не встигає, кроків за кадр стає менше: падає швидкість гри, а не відгук. Повзунок швидкості росту їжі.
-- Камера: переміщення і зум.
+### Tools and time
+- Draw and erase walls; brush in food, herbivores, predators and remove them.
+- Pause, ×1, ×4, ×16. If the machine cannot keep up, there are fewer steps per frame: game speed drops, not responsiveness. A slider for food growth rate.
+- Camera: panning and zoom.
 
-### Спостереження
-- Графік чисельності трьох видів за весь час світу.
-- Клік по тварині: вид, вік, енергія, гени, розмір колонії, гени кількох останніх предків. Камера може стежити за вибраною.
+### Observation
+- Population graph of the three species over the whole life of the world.
+- Click on an animal: species, age, energy, genes, colony size, genes of the last few ancestors. The camera can follow the selected one.
 
-### Екрани
-- Головне меню, новий світ, гра, пауза, завантаження/збереження, налаштування (повний екран).
-- Вікно змінного розміру та повний екран.
-- 3 слоти збережень. Завантажений світ продовжується так само, як без збереження. Старі збереження не підтримуються.
-- Коли не лишилось жодної тварини: підсумок (час життя світу, графік) і кнопки «New world» та «Same world again». Їжа росте далі.
+### Screens
+- Main menu, new world, game, pause, load/save, settings (full screen).
+- Resizable window and full screen.
+- 3 save slots. A loaded world continues exactly as it would without saving. Old saves are not supported.
+- When no animals are left: a summary (world lifetime, graph) and the buttons "New world" and "Same world again". Food keeps growing.
 
-### Мова
-- Інтерфейс англійською. Усі тексти в `src/i18n/`, нова мова додається одним файлом. Шрифт має українську кирилицю.
+### Language
+- The interface is in English. All texts are in `src/i18n/`; a new language is added as one file. The font has Ukrainian Cyrillic.
 
-### Вигляд
-- Усе малюється кодом, без спрайтів. Пласкі м'які форми на яскравому однотонному тлі.
-- Тіло показує гени: швидкість — довжина джгутика, зір — розмір ока, розмір — розмір тіла, обережність — шипики, липкість — товщина обідка. Колонія видно як злиплі тіла.
-- Тло кобальт `#2f4bd0`, стіни темно-сині `#17225c`, їжа `#7be08a`, травоїдні `#ffd23f`, хижаки `#ff5d73`, панелі `#f4f6ff` з темно-синім текстом, великі заокруглення.
-- Шрифт M PLUS Rounded 1c (OFL), Regular і Bold, файли в репозиторії разом із ліцензією.
+### Look
+- Everything is drawn by code, no sprites. Flat soft shapes on a bright solid background.
+- The body shows the genes: speed — flagellum length, sight — eye size, size — body size, caution — spikes, stickiness — rim thickness. A colony looks like bodies stuck together.
+- Background cobalt `#2f4bd0`, walls dark blue `#17225c`, food `#7be08a`, herbivores `#ffd23f`, predators `#ff5d73`, panels `#f4f6ff` with dark blue text, large rounded corners.
+- Font M PLUS Rounded 1c (OFL), Regular and Bold, files in the repository together with the license.
 
 ## Out of scope
-- Звук і музика.
-- Цілі, рівні, сценарії.
-- Друга мова інтерфейсу.
-- Мобільні платформи, веб, збірка релізів і CI.
+- Sound and music.
+- Goals, levels, scenarios.
+- A second interface language.
+- Mobile platforms, web, release builds and CI.
 
 ## Technical decisions
-- LÖVE 11.5. Симуляція в `src/sim/` без `love.*`, з фіксованим кроком і власним генератором випадковості (docs/adr/0001).
-- Прискорення часу — більше кроків за кадр, а не довший крок.
-- Пошук сусідів через просторову сітку, інакше 500 організмів не витягнути.
-- Тести й прогін балансу на LuaJIT без сторонніх бібліотек. Повний прогін балансу має вкладатися в 5 хвилин.
+- LÖVE 11.5. Simulation in `src/sim/` without `love.*`, with a fixed step and its own random generator (docs/adr/0001).
+- Time acceleration means more steps per frame, not a longer step.
+- Neighbour search through a spatial grid, otherwise 500 organisms are out of reach.
+- Tests and the balance run use LuaJIT without third-party libraries. A full balance run must fit in 5 minutes.
 
 ## Current state
-Стара версія має меню, паузу, 3 слоти й просту симуляцію, яка не тримається: у 20 прогонах травоїдні вимерли завжди. Причини: нащадки обрізались іншими межами генів, ніж засновники; `lifespan` був одразу віком, енергією й геном; голод не мінявся; їжа з'являлась лише після повного зникнення. Переносити з неї код не треба.
+The old version has a menu, pause, 3 slots and a simple simulation that does not hold: in 20 runs the herbivores always died out. Reasons: descendants were clamped to different gene bounds than founders; `lifespan` was age, energy and a gene at once; hunger did not change; food appeared only after disappearing completely. None of its code needs to be carried over.
