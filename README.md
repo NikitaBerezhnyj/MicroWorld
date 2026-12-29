@@ -29,6 +29,6 @@ Once the project is running, you can:
 ## License & Community Guidelines
 
 - [License](LICENSE) — project license.
-- [Code of Conduct](CODE_OF_CONDUCT.md) — expected behavior for contributors.
-- [Contributing Guide](CONTRIBUTING.md) — how to help the project.
-- [Security Policy](SECURITY.md) — reporting security issues.
+- [Code of Conduct](docs/CODE_OF_CONDUCT.md) — expected behavior for contributors.
+- [Contributing Guide](docs/CONTRIBUTING.md) — how to help the project.
+- [Security Policy](docs/SECURITY.md) — reporting security issues.
