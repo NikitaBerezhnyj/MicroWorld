@@ -1,4 +1,5 @@
 local camera = require("render.camera")
+local graph = require("ui.graph")
 local inspector = require("ui.inspector")
 local params = require("sim.params")
 local pause = require("screens.pause")
@@ -100,7 +101,7 @@ function Game:animalAt(screenX, screenY)
 end
 
 function Game:overInterface(x, y)
-    return self.toolbar:contains(x, y) or self.inspector:contains(x, y)
+    return self.toolbar:contains(x, y) or self.graph:contains(x, y) or self.inspector:contains(x, y)
 end
 
 function Game:advance(dt)
@@ -185,6 +186,7 @@ function Game:draw()
     self.camera:clamp()
     self.scene:draw(self.camera, self:alpha(), self.selected)
     self:drawPointer()
+    self.graph:draw()
     self.inspector:draw(self.following)
     self.toolbar:draw()
 end
@@ -198,7 +200,7 @@ function Game:mousepressed(x, y, button)
         self.toolbar:mousepressed(x, y, button)
     elseif self.inspector:contains(x, y) then
         self.inspector:mousepressed(x, y, button)
-    elseif button ~= 1 then
+    elseif button ~= 1 or self.graph:contains(x, y) then
         return
     elseif self.tool then
         self.stroke = {}
@@ -269,6 +271,7 @@ function game.new(state)
         budget = STEP_BUDGET,
     }, Game)
     screen.toolbar = toolbar.new(screen)
+    screen.graph = graph.new(state, params.step)
     screen.inspector = inspector.new(function() screen:toggleFollow() end)
     return screen
 end

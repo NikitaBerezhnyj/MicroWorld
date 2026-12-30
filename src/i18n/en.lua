@@ -32,4 +32,8 @@ return {
     ["inspect.back"] = "#%d",
     ["inspect.unknown"] = "–",
     ["inspect.follow"] = "Follow",
+    ["graph.food"] = "Food %d",
+    ["graph.herbivores"] = "Herbivores %d",
+    ["graph.predators"] = "Predators %d",
+    ["graph.time"] = "%d:%02d",
 }
