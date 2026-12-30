@@ -2,6 +2,7 @@ local animals = require("sim.animals")
 local colonies = require("sim.colonies")
 local food = require("sim.food")
 local grid = require("sim.grid")
+local history = require("sim.history")
 local mapgen = require("sim.mapgen")
 local params = require("sim.params")
 local reproduction = require("sim.reproduction")
@@ -96,11 +97,14 @@ function world.new(settings)
         foodGrid = grid.new(width, height, params.gridCell),
         foodGrowth = 1,
         animals = {},
+        steps = 0,
+        history = history.new(),
     }
     mapgen[settings.walls or "empty"](state)
     food.scatter(state, settings.food or params.food.start)
     animals.scatter(state, "herbivore", settings.herbivores or 0)
     animals.scatter(state, "predator", settings.predators or 0)
+    history.record(state)
     return state
 end
 
@@ -109,6 +113,8 @@ function world.step(state)
     animals.step(state)
     reproduction.step(state)
     colonies.stick(state)
+    state.steps = state.steps + 1
+    history.record(state)
 end
 
 return world

@@ -13,6 +13,9 @@ return {
 
     gridCell = 64,
 
+    -- population samples: steps between the first ones and how many are kept
+    history = { interval = 30, samples = 240 },
+
     -- a one-cell gap lets through bodies of radius up to half of this
     wall = {
         cell = 20,
