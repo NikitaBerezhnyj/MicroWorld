@@ -58,6 +58,24 @@ function walls.overlap(world, x, y, radius)
     return deepest, pushX, pushY
 end
 
+-- whether a body can go in a straight line until it is within `reach` of the target
+function walls.reaches(world, x, y, targetX, targetY, radius, reach)
+    if world.wallCount == 0 then return true end
+    local dx, dy = targetX - x, targetY - y
+    local distance = sqrt(dx * dx + dy * dy)
+    local length = distance - reach
+    if length <= 0 then return true end
+    -- samples one radius apart leave no room for a wall cell between them
+    local steps = ceil(length / radius)
+    for i = 1, steps do
+        local travelled = length * i / steps / distance
+        if walls.overlap(world, x + dx * travelled, y + dy * travelled, radius) > 0 then
+            return false
+        end
+    end
+    return true
+end
+
 -- moves a rigid group of cells by up to (dx, dy), sliding along walls; returns the offset it can take
 function walls.slide(world, cells, dx, dy, lowX, highX, lowY, highY)
     -- steps shorter than the smallest body cannot jump into a wall

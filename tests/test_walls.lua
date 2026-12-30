@@ -94,17 +94,26 @@ local function snapshot(state)
 end
 
 return {
-    ["walls block movement but not sight"] = function()
+    ["food behind a wall is passed over for food within reach"] = function()
         local state = empty()
         barrier(state)
-        local plant = assert(world.addFood(state, 340, 200))
-        local animal = add(state, "herbivore", 280, 200)
-        run(state, 10, function()
-            assertClear(state)
-            assert(animal.x < 300)
-        end)
-        assert(not plant.removed)
-        assert(animal.x > 290, "it should press towards the food it sees")
+        local hidden = assert(world.addFood(state, 340, 200))
+        local open = assert(world.addFood(state, 180, 200))
+        local animal = add(state, "herbivore", 280, 200, { sight = 200 })
+        run(state, 6, function() assertClear(state) end)
+        assert(open.removed and not hidden.removed)
+        assert(animal.x < 300)
+    end,
+
+    ["a predator goes after the prey it can reach"] = function()
+        local state = empty()
+        barrier(state)
+        local hidden = add(state, "herbivore", 340, 200, { size = 4, speed = 15 })
+        local open = add(state, "herbivore", 180, 200, { size = 4, speed = 15 })
+        local predator = add(state, "predator", 280, 200, { sight = 200 })
+        predator.energy = params.species.predator.full - 1
+        world.step(state)
+        assert(predator.x < 280 and not hidden.eaten and not open.eaten)
     end,
 
     ["no animal or colony gets through a solid wall"] = function()

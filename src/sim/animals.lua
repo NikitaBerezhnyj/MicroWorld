@@ -85,8 +85,14 @@ local function threatens(other, context)
     return other.species == "predator" and attack(context.groupOf, other, context.animal) ~= nil
 end
 
+local function canReach(context, target, targetRadius)
+    local animal = context.animal
+    local radius = animal.genes.size
+    return walls.reaches(context.world, animal.x, animal.y, target.x, target.y, radius, radius + targetRadius)
+end
+
 local function isPrey(other, context)
-    return attack(context.groupOf, context.animal, other) ~= nil
+    return attack(context.groupOf, context.animal, other) ~= nil and canReach(context, other, other.genes.size)
 end
 
 -- the nearest predator that any herbivore of the group has reason to run from
@@ -101,15 +107,15 @@ local function threatTo(cells, context, group)
     return from, threat
 end
 
-local function isRipe(plant)
-    return not plant.unripe
+local function isMeal(plant, context)
+    return not plant.unripe and canReach(context, plant, params.food.radius)
 end
 
 local function targetOf(world, cells, context, animal)
-    if animal.species == "herbivore" then
-        return world.foodGrid:nearest(animal.x, animal.y, animal.genes.sight, isRipe)
-    end
     context.animal = animal
+    if animal.species == "herbivore" then
+        return world.foodGrid:nearest(animal.x, animal.y, animal.genes.sight, isMeal, context)
+    end
     return cells:nearest(animal.x, animal.y, animal.genes.sight, isPrey, context)
 end
 
@@ -213,7 +219,7 @@ function animals.step(world)
 
     -- everyone decides from the same positions, whatever the list order
     local headings, reaches, targets = {}, {}, {}
-    local context = { groupOf = groupOf }
+    local context = { world = world, groupOf = groupOf }
     for i = 1, #groups do
         headings[i], reaches[i] = decide(world, cells, context, groups[i], targets)
     end
