@@ -87,8 +87,15 @@ end
 
 local function canReach(context, target, targetRadius)
     local animal = context.animal
-    local radius = animal.genes.size
-    return walls.reaches(context.world, animal.x, animal.y, target.x, target.y, radius, radius + targetRadius)
+    local dx, dy = target.x - animal.x, target.y - animal.y
+    local reach = animal.genes.size + targetRadius
+    -- a colony moves as one, so every cell needs the same way clear
+    for _, cell in ipairs(context.groupOf[animal].cells) do
+        if not walls.reaches(context.world, cell.x, cell.y, cell.x + dx, cell.y + dy, cell.genes.size, reach) then
+            return false
+        end
+    end
+    return true
 end
 
 local function isPrey(other, context)

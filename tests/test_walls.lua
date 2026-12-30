@@ -105,6 +105,18 @@ return {
         assert(animal.x < 300)
     end,
 
+    ["a colony passes over food that would drag a cell into a wall"] = function()
+        local state = empty()
+        for y = 220, 380, CELL do assert(world.setWall(state, 300, y, true)) end
+        local hidden = assert(world.addFood(state, 340, 205))
+        local open = assert(world.addFood(state, 180, 205))
+        local first = add(state, "herbivore", 280, 205, { sight = 200 })
+        local second = add(state, "herbivore", 280, 225, { sight = 15 })
+        colonies.bond(first, second)
+        run(state, 1)
+        assert(first.x < 280 and not hidden.removed and not open.removed)
+    end,
+
     ["a predator goes after the prey it can reach"] = function()
         local state = empty()
         barrier(state)
@@ -139,7 +151,7 @@ return {
             local state = empty()
             barrier(state, true)
             assert(world.addFood(state, 360, 210))
-            -- off the centre of the gap, so the edges have to guide it in
+            -- off the centre of the gap, with a straight way to the food still clear
             local animal = add(state, "herbivore", 280, size <= 6 and 205 or 210, { size = size, sight = 200 })
             run(state, 6, function() assertClear(state) end)
             assert((animal.x > 320) == (size <= CELL / 2), size .. " ended at " .. animal.x)
