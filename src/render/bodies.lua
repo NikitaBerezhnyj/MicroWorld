@@ -95,7 +95,10 @@ end
 -- with cells.of mapping each animal to its entry
 function bodies.draw(cells, time)
     local species = cells[1].animal.species
+    -- smooth lines cost about three times as much, and multisampling smooths them anyway
+    love.graphics.setLineStyle("rough")
     for _, cell in ipairs(cells) do appendages(cell, time) end
+    love.graphics.setLineStyle("smooth")
 
     necks(cells, colors.rim[species], 1.5)
     love.graphics.setColor(colors.rim[species])
