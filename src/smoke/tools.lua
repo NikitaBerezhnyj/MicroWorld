@@ -139,7 +139,8 @@ local function checkSpeeds()
         assert(close(aged(1), speed), "wrong pace at speed " .. speed)
     end
 
-    for key, speed in pairs({ x = 4, c = 16, z = 1 }) do
+    for _, hotkey in ipairs({ { "x", 4 }, { "c", 16 }, { "z", 1 } }) do
+        local key, speed = unpack(hotkey)
         love.keypressed(key)
         assert(screen.speed == speed, "hotkey " .. key .. " did not set the speed")
     end
