@@ -11,6 +11,8 @@ local EFFECT_TIME = 0.6
 local GROW_TIME = 0.4
 -- how far a flagellum can reach outside the screen from a body that is off it
 local MARGIN = 50
+-- radians per second; a body whose course flips back and forth must not shake its head with it
+local TURN_RATE = 6
 
 local colors = theme.colors
 
@@ -58,7 +60,8 @@ function Scene:update(dt)
     for _, animal in ipairs(self.state.animals) do
         local shown = self.headings[animal] or animal.heading
         local turn = (animal.heading - shown + pi) % (2 * pi) - pi
-        self.headings[animal] = shown + turn * min(1, 10 * dt)
+        local limit = TURN_RATE * dt
+        self.headings[animal] = shown + max(-limit, min(limit, turn * min(1, 10 * dt)))
     end
 end
 

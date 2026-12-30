@@ -139,7 +139,6 @@ end
 
 -- the open direction closest to straight away from the threat
 local function escape(world, group, away)
-    if world.wallCount == 0 then return away end
     -- the side it already turned to goes first, or it would dither between the two
     local side = sin(group.cells[1].heading - away) < 0 and -1 or 1
     for turn = 0, 5 do
@@ -153,14 +152,37 @@ local function escape(world, group, away)
     return away
 end
 
+-- the heading of a frightened group, or nil when it is calm
+local function flight(world, cells, context, group)
+    local lead = group.cells[1]
+    local from, threat = threatTo(cells, context, group)
+    local heading, fright = lead.flight, lead.fright
+    if threat then
+        local away = atan2(from.y - threat.y, from.x - threat.x)
+        -- holding the course while it still leads away keeps the group from twitching
+        if not heading or cos(heading - away) < 0.5
+            or not isOpen(world, group, cos(heading) * params.fleeLookahead, sin(heading) * params.fleeLookahead) then
+            heading = escape(world, group, away)
+        end
+        fright = params.fleeMemory
+    elseif fright and fright > params.step then
+        fright = fright - params.step
+        if not isOpen(world, group, cos(heading) * params.fleeLookahead, sin(heading) * params.fleeLookahead) then
+            heading = escape(world, group, heading)
+        end
+    else
+        heading, fright = nil, nil
+    end
+    for _, animal in ipairs(group.cells) do animal.flight, animal.fright = heading, fright end
+    return heading
+end
+
 -- returns the heading and how far the group may go; fills in what each cell is after
 local function decide(world, cells, context, group, targets)
     local first = group.cells[1]
     if first.species == "herbivore" then
-        local from, threat = threatTo(cells, context, group)
-        if threat then
-            return escape(world, group, atan2(from.y - threat.y, from.x - threat.x)), math.huge
-        end
+        local heading = flight(world, cells, context, group)
+        if heading then return heading, math.huge end
     end
 
     local heading, best = nil, math.huge

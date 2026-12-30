@@ -68,6 +68,8 @@ return {
 
     -- how far ahead a fleeing animal wants its way clear of walls
     fleeLookahead = 40,
+    -- seconds it keeps running after the threat is out of range
+    fleeMemory = 0.6,
 
     mutation = {
         -- largest relative change of a gene at birth
