@@ -2,8 +2,10 @@ local function exitCode(args)
     local windows = package.config:sub(1, 1) == "\\"
     local command = ('"%s" %s >%s 2>&1'):format(arg[-1], args, windows and "nul" or "/dev/null")
     -- cmd.exe strips the outer quotes of a command that starts with one
-    local status = os.execute(windows and '"' .. command .. '"' or command)
-    -- outside Windows Lua 5.1 returns the wait status, the exit code is its high byte
+    local status, _, code = os.execute(windows and '"' .. command .. '"' or command)
+    -- LuaJIT built with 5.2 compatibility, as on newer Ubuntu, gives the code as the third result
+    if type(status) ~= "number" then return code end
+    -- otherwise it is the wait status, outside Windows the exit code is its high byte
     return windows and status or status / 256
 end
 
