@@ -99,14 +99,19 @@ function Scene:drawWalls(left, top, right, bottom)
     end
 end
 
--- alpha is how far the frame is from the previous step to the current one
-function Scene:cell(animal, alpha)
+-- where an animal is drawn; alpha is how far the frame is from the previous step to the current one
+function Scene:position(animal, alpha)
     local from = self.previous[animal] or animal
+    return from.x + (animal.x - from.x) * alpha, from.y + (animal.y - from.y) * alpha
+end
+
+function Scene:cell(animal, alpha)
+    local x, y = self:position(animal, alpha)
     local scale = min(1, 0.35 + 0.65 * animal.age / GROW_TIME)
     return {
         animal = animal,
-        x = from.x + (animal.x - from.x) * alpha,
-        y = from.y + (animal.y - from.y) * alpha,
+        x = x,
+        y = y,
         heading = self.headings[animal] or animal.heading,
         radius = animal.genes.size * scale,
         scale = scale,
@@ -152,7 +157,14 @@ function Scene:drawEffects()
     end
 end
 
-function Scene:draw(camera, alpha)
+function Scene:drawSelection(animal, alpha, zoom)
+    local x, y = self:position(animal, alpha)
+    love.graphics.setColor(colors.panel)
+    love.graphics.setLineWidth(2 / zoom)
+    love.graphics.circle("line", x, y, animal.genes.size + 7)
+end
+
+function Scene:draw(camera, alpha, selected)
     local left, top, right, bottom = camera:bounds()
     love.graphics.clear(colors.outside)
     camera:attach()
@@ -162,6 +174,7 @@ function Scene:draw(camera, alpha)
     self:drawWalls(left, top, right, bottom)
     self:drawAnimals(alpha, left, top, right, bottom)
     self:drawEffects()
+    if selected then self:drawSelection(selected, alpha, camera.zoom) end
     camera:detach()
 end
 

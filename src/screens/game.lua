@@ -1,4 +1,5 @@
 local camera = require("render.camera")
+local inspector = require("ui.inspector")
 local params = require("sim.params")
 local pause = require("screens.pause")
 local scene = require("render.scene")
@@ -18,6 +19,8 @@ local MAX_FRAME = 4 * params.step
 local MAX_STEPS = 16
 -- seconds a frame may spend on the simulation before the rest of its steps are dropped
 local STEP_BUDGET = 0.01
+-- screen pixels by which a click may miss a body and still select it
+local PICK_SLACK = 8
 
 -- world units the pointer travels between two applications of a tool
 local SPACING = {
@@ -47,12 +50,57 @@ Game.__index = Game
 function Game:update(dt)
     for _, pan in ipairs(PAN_KEYS) do
         if love.keyboard.isDown(pan[1], pan[2]) then
+            self.following = false
             self.camera:pan(pan[3] * KEY_SPEED * dt, pan[4] * KEY_SPEED * dt)
         end
     end
     self:paint()
     if not self.paused then self:advance(dt) end
     self.scene:update(dt)
+    self:track()
+end
+
+function Game:alpha()
+    return self.pending / params.step
+end
+
+function Game:select(animal)
+    self.selected, self.following = animal, false
+    self.inspector:show(animal)
+end
+
+function Game:toggleFollow()
+    self.following = not self.following
+end
+
+-- lets go of an animal that has left the world and keeps the camera on a followed one
+function Game:track()
+    local selected = self.selected
+    if not selected then return end
+    for _, animal in ipairs(self.state.animals) do
+        if animal == selected then
+            if self.following then self.camera:focus(self.scene:position(selected, self:alpha())) end
+            return
+        end
+    end
+    self:select(nil)
+end
+
+-- the animal drawn closest to a screen point, if the point is on or just beside its body
+function Game:animalAt(screenX, screenY)
+    local x, y = self.camera:toWorld(screenX, screenY)
+    local alpha, slack = self:alpha(), PICK_SLACK / self.camera.zoom
+    local found, best = nil, math.huge
+    for _, animal in ipairs(self.state.animals) do
+        local animalX, animalY = self.scene:position(animal, alpha)
+        local gap = sqrt((animalX - x) ^ 2 + (animalY - y) ^ 2) - animal.genes.size
+        if gap <= slack and gap < best then found, best = animal, gap end
+    end
+    return found
+end
+
+function Game:overInterface(x, y)
+    return self.toolbar:contains(x, y) or self.inspector:contains(x, y)
 end
 
 function Game:advance(dt)
@@ -96,7 +144,7 @@ end
 -- carries the held tool along the way the pointer has gone over the world
 function Game:paint()
     local stroke = self.stroke
-    if not stroke or self.toolbar:contains(self.pointerX, self.pointerY) then return end
+    if not stroke or self:overInterface(self.pointerX, self.pointerY) then return end
     local tool = self.tool
     local x, y = self.camera:toWorld(self.pointerX, self.pointerY)
     if not stroke.x then
@@ -117,7 +165,7 @@ end
 -- the outline of what the held tool would touch
 function Game:drawPointer()
     local x, y = self.pointerX, self.pointerY
-    if not self.tool or not x or self.toolbar:contains(x, y) then return end
+    if not self.tool or not x or self:overInterface(x, y) then return end
     local zoom = self.camera.zoom
     love.graphics.setColor(theme.colors.panel)
     love.graphics.setLineWidth(2)
@@ -135,8 +183,9 @@ end
 function Game:draw()
     -- the window may have changed its size
     self.camera:clamp()
-    self.scene:draw(self.camera, self.pending / params.step)
+    self.scene:draw(self.camera, self:alpha(), self.selected)
     self:drawPointer()
+    self.inspector:draw(self.following)
     self.toolbar:draw()
 end
 
@@ -147,14 +196,21 @@ function Game:mousepressed(x, y, button)
         self.dragging = button
     elseif self.toolbar:contains(x, y) then
         self.toolbar:mousepressed(x, y, button)
-    elseif button == 1 and self.tool then
+    elseif self.inspector:contains(x, y) then
+        self.inspector:mousepressed(x, y, button)
+    elseif button ~= 1 then
+        return
+    elseif self.tool then
         self.stroke = {}
         self:paint()
+    else
+        self:select(self:animalAt(x, y))
     end
 end
 
 function Game:mousereleased(x, y, button)
     self.toolbar:mousereleased(x, y, button)
+    self.inspector:mousereleased(x, y, button)
     if button == 1 then self.stroke = nil end
     if button == self.dragging then self.dragging = nil end
 end
@@ -162,7 +218,11 @@ end
 function Game:mousemoved(x, y, dx, dy)
     self.pointerX, self.pointerY = x, y
     self.toolbar:mousemoved(x, y)
-    if self.dragging then self.camera:pan(-dx, -dy) end
+    self.inspector:mousemoved(x, y)
+    if self.dragging then
+        self.following = false
+        self.camera:pan(-dx, -dy)
+    end
     self:paint()
 end
 
@@ -175,6 +235,7 @@ function Game:keypressed(key)
         -- the releases will go to the pause screen
         self.dragging, self.stroke = nil, nil
         self.toolbar:release()
+        self.inspector:release()
         stack.push(pause.new())
     elseif key == "space" then
         self:togglePause()
@@ -204,9 +265,11 @@ function game.new(state)
         pending = 0,
         speed = 1,
         paused = false,
+        following = false,
         budget = STEP_BUDGET,
     }, Game)
     screen.toolbar = toolbar.new(screen)
+    screen.inspector = inspector.new(function() screen:toggleFollow() end)
     return screen
 end
 

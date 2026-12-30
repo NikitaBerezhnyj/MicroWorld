@@ -28,6 +28,12 @@ function Camera:toWorld(screenX, screenY)
     return self.x + (screenX - width / 2) / self.zoom, self.y + (screenY - height / 2) / self.zoom
 end
 
+-- puts a world point in the middle of the uncovered part of the window
+function Camera:focus(x, y)
+    self.x, self.y = x, y + self.inset / 2 / self.zoom
+    self:clamp()
+end
+
 -- moves the view by a distance in screen pixels
 function Camera:pan(dx, dy)
     self.x, self.y = self.x + dx / self.zoom, self.y + dy / self.zoom

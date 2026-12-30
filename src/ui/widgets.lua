@@ -152,6 +152,9 @@ end
 
 local widgets = {}
 
+-- one line or wrapped block of text, centred vertically on y
+widgets.write = write
+
 -- every widget takes x, y, w, h; button, toggle and slider also take an i18n key
 -- a button may also take icon(x, y), a key hint and a selected flag; with an icon the key is optional
 function widgets.button(options)
