@@ -45,7 +45,7 @@ return function()
 
     run(0.1)
     local seen = kinds(screen.scene.effects)
-    assert(seen.birth, "a division showed no birth effect")
+    assert(next(screen.scene.splits), "a division was not shown")
     assert(seen.death, "a starved animal showed no death effect")
 
     love.keypressed("escape")
