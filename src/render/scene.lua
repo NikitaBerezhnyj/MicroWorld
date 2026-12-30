@@ -9,7 +9,7 @@ local floor, ceil, max, min, pi = math.floor, math.ceil, math.max, math.min, mat
 local EFFECT_TIME = 0.6
 local GROW_TIME = 0.4
 -- a division is shown in two parts: the neck thins until it breaks, then the pair settles where it really is
-local SPLIT_BREAK, SPLIT_END = 0.7, 1.5
+local SPLIT_BREAK, SPLIT_END = 0.35, 0.8
 -- how far a flagellum can reach outside the screen from a body that is off it
 local MARGIN = 50
 -- radians per second; a body whose course flips back and forth must not shake its head with it
@@ -167,10 +167,12 @@ local function divide(split, parent, child)
         child.y = parent.y + (child.y - parent.y) * open
         return
     end
-    local apart = 1.45 * child.radius * open * (1 - ease((age - SPLIT_BREAK) / (SPLIT_END - SPLIT_BREAK)))
+    local apart = 1.25 * child.radius * open * (1 - ease((age - SPLIT_BREAK) / (SPLIT_END - SPLIT_BREAK)))
     parent.x, parent.y = parent.x - split.x * apart, parent.y - split.y * apart
     child.x, child.y = child.x + split.x * apart, child.y + split.y * apart
-    if age < SPLIT_BREAK then
+    -- the two may already be heading apart, which would draw the neck out into a long line
+    local reach = 3 * child.radius
+    if age < SPLIT_BREAK and (child.x - parent.x) ^ 2 + (child.y - parent.y) ^ 2 < reach * reach then
         child.neck = { to = parent, width = 1 - open * open }
     end
 end
