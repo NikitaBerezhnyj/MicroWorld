@@ -66,6 +66,9 @@ return {
     -- radians per second of random drift when there is nothing to do
     wanderTurn = 3,
 
+    -- how far ahead a fleeing animal wants its way clear of walls
+    fleeLookahead = 40,
+
     mutation = {
         -- largest relative change of a gene at birth
         shift = 0.05,

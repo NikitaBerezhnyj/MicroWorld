@@ -34,7 +34,7 @@ Balance is achieved through rules and parameters. Passing the check by adding an
 - Colonies arise on their own; the player does not build them.
 
 ### Walls and new world
-- Walls lie on a grid and block movement. An animal goes only after food or prey it can reach in a straight line; fleeing does not take walls into account. A narrow passage lets only small ones through.
+- Walls lie on a grid and block movement. An animal goes only after food or prey it can reach in a straight line; a fleeing one turns to the open direction closest to straight away. A narrow passage lets only small ones through.
 - Generation: empty world, random walls, chambers with narrow passages.
 - Settings: type, size (three options), starting count of each species, seed. The same seed and settings give the same world.
 - Standard world (for balance and the "New world" default): empty, medium size, about three times larger than a 1280×720 window.

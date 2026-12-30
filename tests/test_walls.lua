@@ -117,6 +117,16 @@ return {
         assert(first.x < 280 and not hidden.removed and not open.removed)
     end,
 
+    ["a herbivore flees along a wall instead of into it"] = function()
+        local state = empty()
+        barrier(state)
+        local animal = add(state, "herbivore", 290, 200, { caution = 120, sight = 200 })
+        local predator = add(state, "predator", 230, 195, { speed = 15, sight = 15 })
+        run(state, 1, function() assertClear(state) end)
+        assert(math.abs(animal.y - 200) > 20, "it should have slipped sideways, y = " .. animal.y)
+        assert((animal.x - predator.x) ^ 2 + (animal.y - predator.y) ^ 2 > 60 ^ 2)
+    end,
+
     ["a predator goes after the prey it can reach"] = function()
         local state = empty()
         barrier(state)
