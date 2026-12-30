@@ -72,6 +72,21 @@ local function partners(world, count)
     return ready, cells
 end
 
+-- stops at the first partner in reach, whether or not they have a child this time
+local function court(other, context)
+    local animal, world, done = context.animal, context.world, context.done
+    local reach = animal.genes.size + other.genes.size
+    if done[other] or other.species ~= animal.species
+        or (other.x - animal.x) ^ 2 + (other.y - animal.y) ^ 2 > reach * reach then
+        return false
+    end
+    if rng.float(world.rng) < params.exchangeChance * params.step then
+        done[other] = true
+        exchange(world, animal, other)
+    end
+    return true
+end
+
 function reproduction.step(world)
     -- the count is fixed up front, so newborns wait for the next step
     local count = #world.animals
@@ -84,22 +99,12 @@ function reproduction.step(world)
 
     local ready, cells = partners(world, count)
     local done = {}
+    local context = { world = world, done = done }
     for _, animal in ipairs(ready) do
         if not done[animal] then
             done[animal] = true
-            local size = animal.genes.size
-            cells:each(animal.x, animal.y, size + params.genes.size.max, function(other)
-                local reach = size + other.genes.size
-                if done[other] or other.species ~= animal.species
-                    or (other.x - animal.x) ^ 2 + (other.y - animal.y) ^ 2 > reach * reach then
-                    return false
-                end
-                if rng.float(world.rng) < params.exchangeChance * params.step then
-                    done[other] = true
-                    exchange(world, animal, other)
-                end
-                return true
-            end)
+            context.animal = animal
+            cells:each(animal.x, animal.y, animal.genes.size + params.genes.size.max, court, context)
         end
     end
 end
