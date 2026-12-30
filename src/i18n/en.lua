@@ -1,4 +1,5 @@
 return {
+    ["language.name"] = "English",
     ["app.title"] = "MicroWorld",
     ["menu.new_world"] = "New world",
     ["menu.load"] = "Load",

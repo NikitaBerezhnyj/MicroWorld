@@ -18,6 +18,13 @@ end
 
 function love.load()
     love.graphics.setBackgroundColor(theme.colors.background)
-    if smoking then return require("smoke").start(smokeName) end
+    local config = require("config")
+    if smoking then
+        -- the scenarios must neither depend on the player's settings nor overwrite them
+        config.file = "settings-smoke.txt"
+        love.filesystem.remove(config.file)
+        return require("smoke").start(smokeName)
+    end
+    config.apply()
     require("screens.menu").open()
 end

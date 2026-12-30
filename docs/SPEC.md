@@ -55,7 +55,8 @@ Balance is achieved through rules and parameters. Passing the check by adding an
 - When no animals are left: a summary (world lifetime, graph) and the buttons "New world" and "Same world again". Food keeps growing.
 
 ### Language
-- The interface is in English. All texts are in `src/i18n/`; a new language is added as one file. The font has Ukrainian Cyrillic.
+- The interface is in English, Ukrainian, Spanish and French, chosen in the settings; English by default. All texts are in `src/i18n/`; a new language is added as one file and its code in the list.
+- The chosen language and full screen are remembered between launches.
 
 ### Look
 - Everything is drawn by code, no sprites. Flat soft shapes on a pale solid background, like a stained slide under a microscope. Panels and buttons are built like the creatures (a membrane around a body); the main action of a screen is the only bright button.
@@ -66,7 +67,6 @@ Balance is achieved through rules and parameters. Passing the check by adding an
 ## Out of scope
 - Sound and music.
 - Goals, levels, scenarios.
-- A second interface language.
 - Mobile platforms, web, release builds and CI.
 
 ## Technical decisions
