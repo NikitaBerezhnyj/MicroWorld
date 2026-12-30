@@ -52,11 +52,27 @@ local function checkFullscreen()
     assert(not stack.top().widgets.fullscreen.value, "the toggle does not show the window mode")
     click("fullscreen")
     assert(love.window.getFullscreen(), "the toggle did not enter full screen")
+    assert(require("config").read().fullscreen, "full screen was not remembered")
     love.event.pump()
     checkLayout("settings in full screen")
     click("fullscreen")
     assert(not love.window.getFullscreen(), "the toggle did not leave full screen")
     love.event.pump()
+    click("back")
+end
+
+local function checkLanguages()
+    local config, i18n = require("config"), require("i18n")
+    click("settings")
+    for _, code in ipairs(i18n.languages) do
+        click(code)
+        checkLayout("settings in " .. code)
+        assert(config.read().language == code, code .. " was not remembered")
+    end
+    i18n.set("en")
+    config.apply()
+    assert(i18n.current == "fr", "the saved language was not applied")
+    click("en")
     click("back")
 end
 
@@ -164,6 +180,7 @@ return function()
     checkForm()
     checkWorlds()
     checkFullscreen()
+    checkLanguages()
 
     create("empty", "medium", "7")
     love.keypressed("escape")

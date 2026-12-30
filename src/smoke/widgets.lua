@@ -3,7 +3,7 @@ local stack = require("screens.stack")
 local theme = require("ui.theme")
 local widgets = require("ui.widgets")
 
-local GLYPHS = { "Ґ", "ґ", "Є", "є", "І", "і", "Ї", "ї" }
+local GLYPHS = { "Ґ", "ґ", "Є", "є", "І", "і", "Ї", "ї", "ñ", "í", "¿", "é", "è", "ê", "Â" }
 
 local function checkGlyphs()
     for _, weight in ipairs({ "regular", "bold" }) do
