@@ -1,0 +1,102 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NAME: ${{ github.event.repository.name }}
+  VERSION_COMMAND: cat VERSION
+  CHECK_COMMAND: luajit tests/run.lua
+  BUILD_COMMAND: bash tools/build.sh "$TARGET" dist
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+      release: ${{ steps.read.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        run: |
+          version=$(${{ env.VERSION_COMMAND }})
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            echo "Tag v$version already exists, nothing to release"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  check:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y luajit
+      - run: ${{ env.CHECK_COMMAND }}
+
+  build:
+    needs: [version, check]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { target: windows-x64, os: ubuntu-latest, file: dist/., archive: zip }
+          - { target: linux-x64, os: ubuntu-latest, file: dist/., archive: tar.gz }
+          - { target: macos-universal, os: ubuntu-latest, file: dist/MicroWorld.zip, archive: none }
+    steps:
+      - uses: actions/checkout@v4
+      - run: ${{ env.BUILD_COMMAND }}
+        env:
+          TARGET: ${{ matrix.target }}
+      - name: Package
+        run: |
+          name="${{ env.NAME }}-v${{ needs.version.outputs.version }}-${{ matrix.target }}"
+          file="${{ matrix.file }}"
+          mkdir -p release-assets "$name"
+          if [ "${{ matrix.archive }}" = none ]; then
+            cp "$file" "release-assets/$name.${file##*.}"
+          else
+            cp -R "$file" README.md LICENSE "$name/"
+            if [ "${{ matrix.archive }}" = zip ]; then
+              if command -v zip > /dev/null; then zip -qr "release-assets/$name.zip" "$name"; else 7z a -tzip "release-assets/$name.zip" "$name" > /dev/null; fi
+            else
+              tar czf "release-assets/$name.tar.gz" "$name"
+            fi
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ strategy.job-index }}
+          path: release-assets/*
+          if-no-files-found: error
+
+  release:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ needs.version.outputs.version }}" dist/* \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "v${{ needs.version.outputs.version }}" \
+            --generate-notes
