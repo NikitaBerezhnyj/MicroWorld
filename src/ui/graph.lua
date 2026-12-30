@@ -13,8 +13,9 @@ local LABEL, FOOD_PLOT, ANIMAL_PLOT = 16, 34, 42
 local Graph = {}
 Graph.__index = Graph
 
+-- in the top right corner of the window, unless a panel places it by dx and dy
 function Graph:layout()
-    self.x, self.y = love.graphics.getWidth() - WIDTH - MARGIN, MARGIN
+    if not self.dx then self.x, self.y = love.graphics.getWidth() - self.w - MARGIN, MARGIN end
 end
 
 function Graph:contains(x, y)
@@ -67,7 +68,7 @@ function Graph:draw()
     local now = history.count(state)
     love.graphics.setColor(colors.panel)
     love.graphics.rectangle("fill", self.x, self.y, self.w, self.h, theme.radius)
-    local x, y, width = self.x + PADDING, self.y + 6, WIDTH - 2 * PADDING
+    local x, y, width = self.x + PADDING, self.y + 6, self.w - 2 * PADDING
     legend("graph.food", colors.food, now.food, x, y)
     local seconds = floor(state.steps * self.step)
     label(i18n.t("graph.time", floor(seconds / 60), seconds % 60), x, y, width, "right")
@@ -81,9 +82,11 @@ end
 
 local graph = {}
 
--- step is the length of one simulation step in seconds
-function graph.new(state, step)
-    return setmetatable({ state = state, step = step, x = 0, y = 0, w = WIDTH, h = HEIGHT }, Graph)
+-- step is the length of one simulation step in seconds; place may give dx, dy and another width
+function graph.new(state, step, place)
+    local result = { state = state, step = step, x = 0, y = 0, w = WIDTH, h = HEIGHT }
+    for key, value in pairs(place or {}) do result[key] = value end
+    return setmetatable(result, Graph)
 end
 
 return graph
