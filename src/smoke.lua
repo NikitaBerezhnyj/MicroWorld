@@ -6,6 +6,7 @@ smoke.scenarios = {
     boot = function() end,
     inspect = function() return require("smoke.inspect")() end,
     menus = function() return require("smoke.menus")() end,
+    perf = function() return require("smoke.perf")() end,
     saves = function() return require("smoke.saves")() end,
     tools = function() return require("smoke.tools")() end,
     widgets = function() return require("smoke.widgets")() end,
