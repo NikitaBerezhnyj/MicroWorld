@@ -25,7 +25,7 @@ function summary.new(game)
         onClick = function() stack.push(require("screens.new_world").new()) end,
     })
     local again = widgets.button({
-        dx = 232, dy = 250, w = 228, h = 52, key = "summary.again",
+        dx = 232, dy = 250, w = 228, h = 52, key = "summary.again", primary = true,
         onClick = function() stack.reset(require("screens.game").new(world.new(state.settings))) end,
     })
 

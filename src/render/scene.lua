@@ -154,7 +154,7 @@ function Scene:drawEffects()
             end
         else
             -- a death of hunger or age fades to grey and shrinks
-            love.graphics.setColor(colors.track[1], colors.track[2], colors.track[3], 0.8 * (1 - progress))
+            love.graphics.setColor(colors.dead[1], colors.dead[2], colors.dead[3], 0.8 * (1 - progress))
             love.graphics.circle("fill", effect.x, effect.y, effect.radius * (1 - 0.6 * progress))
         end
     end
@@ -162,9 +162,11 @@ end
 
 function Scene:drawSelection(animal, alpha, zoom)
     local x, y = self:position(animal, alpha)
-    love.graphics.setColor(colors.panel)
-    love.graphics.setLineWidth(2 / zoom)
-    love.graphics.circle("line", x, y, animal.genes.size + 7)
+    for _, stroke in ipairs({ { colors.panel, 5 }, { colors.marker, 2 } }) do
+        love.graphics.setColor(stroke[1])
+        love.graphics.setLineWidth(stroke[2] / zoom)
+        love.graphics.circle("line", x, y, animal.genes.size + 7)
+    end
 end
 
 function Scene:draw(camera, alpha, selected)

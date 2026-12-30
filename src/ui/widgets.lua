@@ -16,6 +16,14 @@ local function write(text, weight, size, color, x, y, width, align)
     love.graphics.printf(text, x, math.floor(y - font:getHeight() / 2), width, align)
 end
 
+-- every surface is built like the creatures: a membrane around a body
+local function cell(x, y, w, h, radius, fill, rim, width)
+    love.graphics.setColor(rim)
+    love.graphics.rectangle("fill", x, y, w, h, radius)
+    love.graphics.setColor(fill)
+    love.graphics.rectangle("fill", x + width, y + width, w - 2 * width, h - 2 * width, radius - width)
+end
+
 local Button = {}
 Button.__index = Button
 
@@ -38,33 +46,24 @@ function Button:activate()
 end
 
 function Button:draw()
-    local fill = colors.text
-    if self.pressed then
-        fill = colors.wall
-    elseif self.hovered then
-        fill = colors.background
-    end
-    if self.selected then fill = colors.background end
+    local kind = "button"
+    if self.selected then kind = "selected" elseif self.primary then kind = "primary" end
+    local style = colors[kind]
     local sink = self.pressed and 2 or 0
-    love.graphics.setColor(fill)
-    love.graphics.rectangle("fill", self.x, self.y + sink, self.w, self.h - sink, theme.radius)
-    if self.selected then
-        love.graphics.setColor(colors.background)
-        love.graphics.setLineWidth(3)
-        love.graphics.rectangle("line", self.x - 4, self.y - 4, self.w + 8, self.h + 8, theme.radius + 4)
-    end
+    local radius = math.min(self.h / 2, 20)
+    cell(self.x, self.y + sink, self.w, self.h - sink, radius,
+        self.hovered and style.hover or style.fill, style.rim, self.selected and 4 or 3)
     local x, middle = self.x + self.w / 2, self.y + (self.h + sink) / 2
     if self.icon then
-        -- a label under the icon takes the lower part of the button
-        self.icon(x, self.key and middle - 8 or middle)
+        self.icon(x, self.key and middle - 8 or middle, style.ink)
         if self.key then
-            write(i18n.t(self.key), "regular", 13, colors.panel, self.x, middle + 16, self.w, "center")
+            write(i18n.t(self.key), "bold", 13, style.ink, self.x, middle + 16, self.w, "center")
         end
     else
-        write(self.text or i18n.t(self.key), "bold", 18, colors.panel, self.x, middle, self.w, "center")
+        write(self.text or i18n.t(self.key), "bold", 18, style.ink, self.x, middle, self.w, "center")
     end
     if self.hint then
-        write(self.hint, "regular", 10, colors.track, self.x, self.y + 11 + sink, self.w - 9, "right")
+        write(self.hint, "bold", 12, style.ink, self.x, self.y + 12 + sink, self.w - 10, "right")
     end
 end
 
@@ -80,7 +79,7 @@ function Toggle:draw()
     local middle = self.y + self.h / 2
     local left, top = self.x + self.w - SWITCH_W, middle - SWITCH_H / 2
     write(i18n.t(self.key), "regular", 18, colors.text, self.x, middle, self.w - SWITCH_W, "left")
-    love.graphics.setColor(self.value and colors.background or colors.track)
+    love.graphics.setColor(self.value and colors.accent or colors.track)
     love.graphics.rectangle("fill", left, top, SWITCH_W, SWITCH_H, SWITCH_H / 2)
     if self.hovered then
         love.graphics.setColor(colors.text)
@@ -130,10 +129,13 @@ function Slider:draw()
     end
     love.graphics.setColor(colors.track)
     love.graphics.rectangle("fill", self.x, trackY - 4, self.w, 8, 4)
-    love.graphics.setColor(colors.background)
+    love.graphics.setColor(colors.accent)
     love.graphics.rectangle("fill", self.x, trackY - 4, knobX - self.x, 8, 4)
-    love.graphics.setColor((self.hovered or self.pressed) and colors.background or colors.text)
-    love.graphics.circle("fill", knobX, trackY, self.pressed and KNOB or KNOB - 2)
+    local knob = self.pressed and KNOB + 1 or KNOB
+    love.graphics.setColor(colors.text)
+    love.graphics.circle("fill", knobX, trackY, knob)
+    love.graphics.setColor((self.hovered or self.pressed) and colors.panel or colors.accent)
+    love.graphics.circle("fill", knobX, trackY, knob - 3)
 end
 
 local Label = {}
@@ -182,7 +184,7 @@ function Field:draw()
         love.graphics.setColor(colors.panel)
         love.graphics.rectangle("fill", left - 3, top, width + 6, font:getHeight(), 4)
     else
-        love.graphics.setColor(colors.background)
+        love.graphics.setColor(colors.accent)
         love.graphics.rectangle("fill", left + width + 2, top + 2, 2, font:getHeight() - 4)
     end
     write(self.value, "bold", 18, colors.text, left, middle, self.w - 16, "left")
@@ -201,10 +203,10 @@ for _, event in ipairs({ "mousemoved", "mousepressed", "mousereleased", "keypres
 end
 
 function Panel:draw()
-    love.graphics.setColor(colors.panel)
-    love.graphics.rectangle("fill", self.x, self.y, self.w, self.h, theme.radius)
+    cell(self.x - 6, self.y - 6, self.w + 12, self.h + 12, 32, colors.panel, colors.membrane, 6)
     if self.key then
-        write(i18n.t(self.key), "bold", 24, colors.text, self.x, self.y + 34, self.w, "center")
+        local size = self.key == "app.title" and 40 or 26
+        write(i18n.t(self.key), "bold", size, colors.text, self.x, self.y + 38, self.w, "center")
     end
     for _, child in ipairs(self.children) do child:draw() end
 end
@@ -213,6 +215,7 @@ local widgets = {}
 
 -- one line or wrapped block of text, centred vertically on y
 widgets.write = write
+widgets.cell = cell
 
 -- every widget takes x, y, w, h; button, toggle, slider and label also take an i18n key
 -- a button may also take icon(x, y), a key hint and a selected flag; with an icon the key is optional
