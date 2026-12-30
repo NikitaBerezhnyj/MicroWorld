@@ -55,7 +55,7 @@
   - Do: "Screens": menu with a living background, new world with all settings and the seed, pause menu, full screen, correct layout on resize.
   - Done when: the `menus` smoke scenario goes through the menu, creates a world of each type and returns.
   - Check: `lovec src --smoke menus`
-- [ ] feat: add save slots and the extinction summary
+- [x] feat: add save slots and the extinction summary
   - Do: serialization of the full world state (with the random generator) in `src/sim/`, 3 slots with overwrite confirmation, a corrupted file does not crash the game; summary screen.
   - Done when: test `tests/test_save.lua`: a saved and restored world after 1000 steps matches an uninterrupted one. Smoke scenario `saves`.
   - Check: `luajit tests/run.lua save && lovec src --smoke saves`

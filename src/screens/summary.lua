@@ -18,7 +18,7 @@ function summary.new(game)
         dx = 40, dy = 64, w = 420, h = 32,
         text = i18n.t("summary.lifetime", floor(seconds / 60), seconds % 60),
     })
-    local plot = graph.new(state, params.step, { dx = 40, dy = 104, w = 420 })
+    local plot = graph.new(state, params.step, { dx = 30, dy = 104, w = 440 })
     local newWorld = widgets.button({
         dx = 40, dy = 250, w = 180, h = 52, key = "menu.new_world",
         -- required late, like the game below: both lead back here
