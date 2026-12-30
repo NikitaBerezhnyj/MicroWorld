@@ -126,13 +126,40 @@ local function targetOf(world, cells, context, animal)
     return cells:nearest(animal.x, animal.y, animal.genes.sight, isPrey, context)
 end
 
+local function isOpen(world, group, dx, dy)
+    for _, cell in ipairs(group.cells) do
+        local x, y = cell.x + dx, cell.y + dy
+        if x < 0 or y < 0 or x > world.width or y > world.height
+            or not walls.reaches(world, cell.x, cell.y, x, y, cell.genes.size, 0) then
+            return false
+        end
+    end
+    return true
+end
+
+-- the open direction closest to straight away from the threat
+local function escape(world, group, away)
+    if world.wallCount == 0 then return away end
+    -- the side it already turned to goes first, or it would dither between the two
+    local side = sin(group.cells[1].heading - away) < 0 and -1 or 1
+    for turn = 0, 5 do
+        for _, direction in ipairs({ side, -side }) do
+            local heading = away + direction * turn * math.pi / 6
+            if isOpen(world, group, cos(heading) * params.fleeLookahead, sin(heading) * params.fleeLookahead) then
+                return heading
+            end
+        end
+    end
+    return away
+end
+
 -- returns the heading and how far the group may go; fills in what each cell is after
 local function decide(world, cells, context, group, targets)
     local first = group.cells[1]
     if first.species == "herbivore" then
         local from, threat = threatTo(cells, context, group)
         if threat then
-            return atan2(from.y - threat.y, from.x - threat.x), math.huge
+            return escape(world, group, atan2(from.y - threat.y, from.x - threat.x)), math.huge
         end
     end
 
