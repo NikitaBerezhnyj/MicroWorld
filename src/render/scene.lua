@@ -1,5 +1,4 @@
 local bodies = require("render.bodies")
-local colonies = require("sim.colonies")
 local params = require("sim.params")
 local theme = require("ui.theme")
 local walls = require("sim.walls")
@@ -9,6 +8,8 @@ local floor, ceil, max, min, pi = math.floor, math.ceil, math.max, math.min, mat
 
 local EFFECT_TIME = 0.6
 local GROW_TIME = 0.4
+-- a division is shown in two parts: the neck thins until it breaks, then the pair settles where it really is
+local SPLIT_BREAK, SPLIT_END = 0.7, 1.5
 -- how far a flagellum can reach outside the screen from a body that is off it
 local MARGIN = 50
 -- radians per second; a body whose course flips back and forth must not shake its head with it
@@ -30,6 +31,18 @@ function Scene:effect(kind, animal)
     }
 end
 
+local function ease(t)
+    t = max(0, min(1, t))
+    return t * t * (3 - 2 * t)
+end
+
+-- the living parent of a newborn: the child holds its genes as the nearest ancestor
+local function parentOf(child, previous)
+    for animal in pairs(previous) do
+        if animal.genes == child.ancestors[1] then return animal end
+    end
+end
+
 -- one simulation step, remembering what is needed to draw the change smoothly
 function Scene:step()
     local before = self.state.animals
@@ -43,7 +56,21 @@ function Scene:step()
     local alive = {}
     for _, animal in ipairs(self.state.animals) do
         alive[animal] = true
-        if not previous[animal] then self:effect("birth", animal) end
+        if not previous[animal] then
+            local parent = parentOf(animal, previous)
+            if parent then
+                -- across the way the parent is going, so that both halves stay in sight
+                self.splits[animal] = {
+                    parent = parent, age = 0,
+                    x = -math.sin(parent.heading), y = math.cos(parent.heading),
+                }
+            else
+                self:effect("birth", animal)
+            end
+        end
+    end
+    for child, split in pairs(self.splits) do
+        if not alive[child] or not alive[split.parent] then self.splits[child] = nil end
     end
     for _, animal in ipairs(before) do
         if not alive[animal] then self:effect(animal.eaten and "eaten" or "death", animal) end
@@ -56,6 +83,10 @@ function Scene:update(dt)
         local effect = self.effects[i]
         effect.age = effect.age + dt
         if effect.age >= EFFECT_TIME then table.remove(self.effects, i) end
+    end
+    for child, split in pairs(self.splits) do
+        split.age = split.age + dt
+        if split.age >= SPLIT_END then self.splits[child] = nil end
     end
     for _, animal in ipairs(self.state.animals) do
         local shown = self.headings[animal] or animal.heading
@@ -121,15 +152,62 @@ function Scene:cell(animal, alpha)
     }
 end
 
+-- pulls a dividing pair apart, joined by a neck until it breaks
+local function divide(split, parent, child)
+    local age = split.age
+    child.scale, child.radius = 1, child.animal.genes.size
+    local bonded = false
+    for _, other in ipairs(child.animal.bonds) do
+        if other == parent.animal then bonded = true end
+    end
+    local open = ease(age / SPLIT_BREAK)
+    if bonded then
+        -- a colony already holds them apart and draws the neck: the child only has to grow out
+        child.x = parent.x + (child.x - parent.x) * open
+        child.y = parent.y + (child.y - parent.y) * open
+        return
+    end
+    local apart = 1.45 * child.radius * open * (1 - ease((age - SPLIT_BREAK) / (SPLIT_END - SPLIT_BREAK)))
+    parent.x, parent.y = parent.x - split.x * apart, parent.y - split.y * apart
+    child.x, child.y = child.x + split.x * apart, child.y + split.y * apart
+    if age < SPLIT_BREAK then
+        child.neck = { to = parent, width = 1 - open * open }
+    end
+end
+
 function Scene:drawAnimals(alpha, left, top, right, bottom)
+    local partners = {}
+    for child, split in pairs(self.splits) do
+        partners[child] = partners[child] or {}
+        partners[split.parent] = partners[split.parent] or {}
+        table.insert(partners[child], split.parent)
+        table.insert(partners[split.parent], child)
+    end
+
     local drawn = {}
     for _, animal in ipairs(self.state.animals) do
         if not drawn[animal] then
-            local cells, seen = { of = {} }, false
-            for i, member in ipairs(colonies.members(animal)) do
-                drawn[member] = true
+            -- a colony, together with whatever is dividing off any of its cells
+            local cells, queue, seen = { of = {} }, { animal }, false
+            drawn[animal] = true
+            local i = 1
+            while queue[i] do
+                local member = queue[i]
                 local cell = self:cell(member, alpha)
                 cells[i], cells.of[member] = cell, cell
+                for _, list in ipairs({ member.bonds, partners[member] }) do
+                    for _, other in ipairs(list) do
+                        if not drawn[other] then
+                            drawn[other] = true
+                            queue[#queue + 1] = other
+                        end
+                    end
+                end
+                i = i + 1
+            end
+            for _, cell in ipairs(cells) do
+                local split = self.splits[cell.animal]
+                if split then divide(split, cells.of[split.parent], cell) end
                 seen = seen or visible(cell.x, cell.y, left, top, right, bottom)
             end
             if seen then bodies.draw(cells, self.time) end
@@ -192,6 +270,7 @@ function scene.new(state)
         effects = {},
         previous = weak(),
         headings = weak(),
+        splits = {},
     }, Scene)
 end
 
