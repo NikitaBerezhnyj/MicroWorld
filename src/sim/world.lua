@@ -87,7 +87,18 @@ function world.new(settings)
     local size = params.sizes[settings.size or "medium"]
     local width = settings.width or size.width
     local height = settings.height or size.height
+    -- enough to make the same world again
+    local made = {
+        seed = settings.seed,
+        walls = settings.walls or "empty",
+        width = width,
+        height = height,
+        food = settings.food or params.food.start,
+        herbivores = settings.herbivores or 0,
+        predators = settings.predators or 0,
+    }
     local state = {
+        settings = made,
         width = width,
         height = height,
         rng = rng.new(settings.seed),
@@ -100,10 +111,10 @@ function world.new(settings)
         steps = 0,
         history = history.new(),
     }
-    mapgen[settings.walls or "empty"](state)
-    food.scatter(state, settings.food or params.food.start)
-    animals.scatter(state, "herbivore", settings.herbivores or 0)
-    animals.scatter(state, "predator", settings.predators or 0)
+    mapgen[made.walls](state)
+    food.scatter(state, made.food)
+    animals.scatter(state, "herbivore", made.herbivores)
+    animals.scatter(state, "predator", made.predators)
     history.record(state)
     return state
 end
@@ -114,6 +125,11 @@ function world.step(state)
     reproduction.step(state)
     colonies.stick(state)
     state.steps = state.steps + 1
+    if #state.animals > 0 then
+        state.extinctAt = nil
+    elseif state.inhabited then
+        state.extinctAt = state.extinctAt or state.steps
+    end
     history.record(state)
 end
 

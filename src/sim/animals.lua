@@ -44,6 +44,7 @@ function animals.add(world, species, x, y, genes)
         bonds = {},
     }
     world.animals[#world.animals + 1] = animal
+    world.inhabited = true
     return animal
 end
 
