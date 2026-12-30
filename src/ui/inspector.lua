@@ -20,6 +20,7 @@ end
 
 local function geneText(name, value)
     if name == "stickiness" then return ("%.2f"):format(value) end
+    if name == "size" then return ("%.1f"):format(value) end
     return ("%d"):format(floor(value + 0.5))
 end
 
