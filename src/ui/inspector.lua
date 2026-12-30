@@ -73,8 +73,8 @@ function Inspector:draw(following)
 
     local cells = #colonies.members(animal)
     for _, fact in ipairs({
-        { "inspect.age", i18n.t("inspect.seconds", floor(animal.age)) },
-        { "inspect.energy", ("%d"):format(floor(animal.energy)) },
+        { "inspect.age", i18n.t("inspect.seconds", floor(animal.age), floor(animal.lifespan)) },
+        { "inspect.energy", i18n.t("inspect.of", floor(animal.energy), params.species[animal.species].full) },
         { "inspect.colony", cells > 1 and i18n.t("inspect.cells", cells) or i18n.t("inspect.alone") },
     }) do
         write(i18n.t(fact[1]), x, y, width)

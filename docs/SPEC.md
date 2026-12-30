@@ -59,7 +59,7 @@ Balance is achieved through rules and parameters. Passing the check by adding an
 
 ### Look
 - Everything is drawn by code, no sprites. Flat soft shapes on a pale solid background, like a stained slide under a microscope. Panels and buttons are built like the creatures (a membrane around a body); the main action of a screen is the only bright button.
-- The body shows the genes: speed — flagellum length, sight — eye size, size — body size, caution — spikes, stickiness — rim thickness. A colony looks like bodies stuck together.
+- The body shows the genes: speed — flagellum length, sight — eye size, size — body size, caution — spikes, stickiness — rim thickness. A colony looks like bodies stuck together. A starving body pales, a body near the end of its life turns grey.
 - Background pale aqua `#cdeef2`, walls and panel membranes dark teal `#1d5863`, food `#17a673`, herbivores violet `#7b4ee6`, predators raspberry `#f0386b`, white panels with dark teal text, large rounded corners.
 - Font M PLUS Rounded 1c (OFL), Regular and Bold, files in the repository together with the license.
 
