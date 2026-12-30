@@ -87,7 +87,7 @@ return {
 
     colony = {
         -- bonds per second between two touching cells of stickiness 1
-        stickChance = 1,
+        stickChance = 3,
         -- each extra cell slows the colony: speed / (1 + drag * (cells - 1))
         drag = 0.25,
         -- a herbivore colony of this many cells cannot be swallowed from
@@ -114,11 +114,11 @@ return {
             -- energy each parent gives in a gene exchange
             exchangeCost = 20,
             genes = { "speed", "size", "sight", "stickiness", "caution" },
-            founder = { speed = 50, size = 6, sight = 90, stickiness = 0.4, caution = 72 },
+            founder = { speed = 50, size = 6, sight = 90, stickiness = 0.6, caution = 72 },
         },
         predator = {
             start = 10,
-            lifespan = 170,
+            lifespan = 250,
             lifespanSpread = 0.1,
             energy = 90,
             full = 150,
@@ -128,7 +128,7 @@ return {
             -- wiping out the prey
             digest = 25,
             starving = 40,
-            adultAge = 46,
+            adultAge = 70,
             divideAt = 170,
             exchangeCost = 30,
             genes = { "speed", "size", "sight", "stickiness" },
