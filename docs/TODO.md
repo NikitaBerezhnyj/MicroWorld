@@ -59,7 +59,7 @@
   - Do: serialization of the full world state (with the random generator) in `src/sim/`, 3 slots with overwrite confirmation, a corrupted file does not crash the game; summary screen.
   - Done when: test `tests/test_save.lua`: a saved and restored world after 1000 steps matches an uninterrupted one. Smoke scenario `saves`.
   - Check: `luajit tests/run.lua save && lovec src --smoke saves`
-- [ ] perf: hold 60 fps with 500 organisms
+- [x] perf: hold 60 fps with 500 organisms
   - Do: `perf` smoke scenario: a world with 500 organisms, measure the average frame time without vsync at ×1, code 1 if over 16.6 ms; also print the numbers for ×16. Optimize simulation and drawing without changing behaviour (the same seed gives the same world as before the optimization).
   - Done when: the scenario passes.
   - Check: `lovec src --smoke perf`
