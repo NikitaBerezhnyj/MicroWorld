@@ -81,6 +81,11 @@ end
 local function necks(cells, color, width)
     love.graphics.setColor(color)
     for _, cell in ipairs(cells) do
+        local neck = cell.neck
+        if neck then
+            love.graphics.setLineWidth(width * min(cell.radius, neck.to.radius) * neck.width)
+            love.graphics.line(cell.x, cell.y, neck.to.x, neck.to.y)
+        end
         for _, other in ipairs(cell.animal.bonds) do
             local partner = cells.of[other]
             if partner then
