@@ -51,7 +51,7 @@
 
 ## feat: menus and saves
 
-- [ ] feat: add main menu, new world screen and settings
+- [x] feat: add main menu, new world screen and settings
   - Do: "Screens": menu with a living background, new world with all settings and the seed, pause menu, full screen, correct layout on resize.
   - Done when: the `menus` smoke scenario goes through the menu, creates a world of each type and returns.
   - Check: `lovec src --smoke menus`
