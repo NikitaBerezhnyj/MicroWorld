@@ -1,9 +1,13 @@
 {
     "cSpell.words": [
+        "github",
+        "GITHUB",
+        "linux",
         "LÖVE",
         "lovec",
         "luajit",
         "Playtest",
+        "tzip",
         "vsync"
     ]
 }
