@@ -18,12 +18,6 @@ local function run(seconds)
     for _ = 1, math.floor(seconds * 60 + 0.5) do love.update(1 / 60) end
 end
 
-local function screenshot(name)
-    love.draw()
-    love.graphics.captureScreenshot(name .. ".png")
-    love.graphics.present()
-end
-
 local function fits(name)
     love.draw()
     local width, height = love.graphics.getDimensions()
@@ -96,7 +90,6 @@ local function checkDamaged()
     click("load")
     assert(label(2):find("damaged") and label(3):find("damaged"), "damage was not noticed")
     fits("the load screen")
-    screenshot("load")
     click("slot2")
     click("slot3")
     assert(stack.top().widgets.slot3, "a damaged slot was loaded")
@@ -129,7 +122,6 @@ local function checkExtinction()
     assert(screen.state.steps > steps and #screen.state.food > food, "food stopped growing")
     assert(screen.state.extinctAt == lifetime and stack.top() == panel, "the summary changed")
     fits("the summary")
-    screenshot("summary")
 
     click("newWorld")
     assert(stack.top().widgets.create, "no new world form")
@@ -175,7 +167,6 @@ return function()
     starve(screen.state)
     run(0.1)
     fits("the summary, resized")
-    screenshot("summary-small")
     love.window.updateMode(width, height)
     love.event.pump()
 end
