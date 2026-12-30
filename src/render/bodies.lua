@@ -1,9 +1,11 @@
 local params = require("sim.params")
 local theme = require("ui.theme")
 
-local cos, sin, pi, min = math.cos, math.sin, math.pi, math.min
+local cos, sin, pi, min, max = math.cos, math.sin, math.pi, math.min, math.max
 
 local SPIKES = 11
+-- seconds before the end of its life over which a body turns grey
+local OLD = 12
 
 local colors = theme.colors
 
@@ -22,6 +24,21 @@ local function rimWidth(animal, radius)
     return radius * (0.08 + 0.42 * share(animal.genes, "stickiness"))
 end
 
+local function mix(from, to, t)
+    if t <= 0 then return from end
+    return { from[1] + (to[1] - from[1]) * t, from[2] + (to[2] - from[2]) * t, from[3] + (to[3] - from[3]) * t }
+end
+
+-- what tells that an animal will not last: a hungry body pales as if emptying, an old one greys
+local function colour(cell)
+    local animal = cell.animal
+    local species = animal.species
+    local hunger = max(0, 1 - animal.energy / params.species[species].starving)
+    local age = max(0, min(1, 1 - (animal.lifespan - animal.age) / OLD))
+    cell.fill = mix(mix(colors[species], colors.panel, 0.75 * hunger), colors.dead, 0.9 * age)
+    cell.rim = mix(colors.rim[species], colors.dead, 0.75 * age)
+end
+
 -- the flagellum, its length showing speed, and the spikes showing caution
 local function appendages(cell, time)
     local animal, radius = cell.animal, cell.radius
@@ -38,14 +55,14 @@ local function appendages(cell, time)
         tail[2 * i + 1] = x - forwardX * back - forwardY * wave
         tail[2 * i + 2] = y - forwardY * back + forwardX * wave
     end
-    love.graphics.setColor(colors[animal.species])
+    love.graphics.setColor(cell.fill)
     love.graphics.setLineWidth(min(2.2, radius * 0.4))
     love.graphics.line(tail)
 
     if not animal.genes.caution then return end
     local height = 6 * share(animal.genes, "caution") * cell.scale
     if height < 0.3 then return end
-    love.graphics.setColor(colors.rim[animal.species])
+    love.graphics.setColor(cell.rim)
     local base = radius * 0.85
     -- all spikes as one star, much cheaper than a polygon each; a filled polygon is a fan
     -- from its first point, and the middle of the star is hidden under the body
@@ -78,9 +95,9 @@ local function eyes(cell)
     end
 end
 
-local function necks(cells, color, width)
-    love.graphics.setColor(color)
+local function necks(cells, shade, width)
     for _, cell in ipairs(cells) do
+        love.graphics.setColor(cell[shade])
         local neck = cell.neck
         if neck then
             love.graphics.setLineWidth(width * min(cell.radius, neck.to.radius) * neck.width)
@@ -99,21 +116,21 @@ end
 -- cells is one animal or one whole colony: a list of {animal, x, y, heading, radius, scale},
 -- with cells.of mapping each animal to its entry
 function bodies.draw(cells, time)
-    local species = cells[1].animal.species
+    for _, cell in ipairs(cells) do colour(cell) end
     -- smooth lines cost about three times as much, and multisampling smooths them anyway
     love.graphics.setLineStyle("rough")
     for _, cell in ipairs(cells) do appendages(cell, time) end
     love.graphics.setLineStyle("smooth")
 
-    necks(cells, colors.rim[species], 1.5)
-    love.graphics.setColor(colors.rim[species])
+    necks(cells, "rim", 1.5)
     for _, cell in ipairs(cells) do
+        love.graphics.setColor(cell.rim)
         love.graphics.circle("fill", cell.x, cell.y, cell.radius)
     end
 
-    necks(cells, colors[species], 0.8)
-    love.graphics.setColor(colors[species])
+    necks(cells, "fill", 0.8)
     for _, cell in ipairs(cells) do
+        love.graphics.setColor(cell.fill)
         love.graphics.circle("fill", cell.x, cell.y, cell.radius - rimWidth(cell.animal, cell.radius))
     end
 
