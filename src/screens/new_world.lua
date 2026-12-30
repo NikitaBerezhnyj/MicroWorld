@@ -65,7 +65,7 @@ function newWorld.new()
 
     add("back", widgets.button({ dx = 32, dy = 424, w = 160, h = 48, key = "back", onClick = stack.pop }))
     add("create", widgets.button({
-        dx = 204, dy = 424, w = 324, h = 48, key = "new_world.create",
+        dx = 204, dy = 424, w = 324, h = 48, key = "new_world.create", primary = true,
         onClick = function()
             local settings = {
                 walls = chosen.walls,

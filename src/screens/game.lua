@@ -188,16 +188,18 @@ function Game:drawPointer()
     local x, y = self.pointerX, self.pointerY
     if not self.tool or not x or self:overInterface(x, y) then return end
     local zoom = self.camera.zoom
-    love.graphics.setColor(theme.colors.panel)
-    love.graphics.setLineWidth(2)
-    if self.tool == "wall" or self.tool == "erase_wall" then
-        local size = params.wall.cell
-        local worldX, worldY = self.camera:toWorld(x, y)
-        local left, top = floor(worldX / size) * size, floor(worldY / size) * size
-        love.graphics.rectangle("line", x + (left - worldX) * zoom, y + (top - worldY) * zoom,
-            size * zoom, size * zoom, 4)
-    else
-        love.graphics.circle("line", x, y, params.brush.radius * zoom)
+    for _, stroke in ipairs({ { theme.colors.panel, 4 }, { theme.colors.marker, 2 } }) do
+        love.graphics.setColor(stroke[1])
+        love.graphics.setLineWidth(stroke[2])
+        if self.tool == "wall" or self.tool == "erase_wall" then
+            local size = params.wall.cell
+            local worldX, worldY = self.camera:toWorld(x, y)
+            local left, top = floor(worldX / size) * size, floor(worldY / size) * size
+            love.graphics.rectangle("line", x + (left - worldX) * zoom, y + (top - worldY) * zoom,
+                size * zoom, size * zoom, 4)
+        else
+            love.graphics.circle("line", x, y, params.brush.radius * zoom)
+        end
     end
 end
 

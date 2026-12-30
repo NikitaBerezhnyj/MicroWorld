@@ -71,9 +71,9 @@ local function eyes(cell)
     for side = -1, 1, 2 do
         local eyeX = x + forwardX * radius * 0.34 - forwardY * side * radius * 0.4
         local eyeY = y + forwardY * radius * 0.34 + forwardX * side * radius * 0.4
-        love.graphics.setColor(colors.panel)
+        love.graphics.setColor(colors.eye)
         love.graphics.circle("fill", eyeX, eyeY, eye)
-        love.graphics.setColor(colors.text)
+        love.graphics.setColor(colors.pupil)
         love.graphics.circle("fill", eyeX + forwardX * eye * 0.3, eyeY + forwardY * eye * 0.3, eye * 0.55)
     end
 end

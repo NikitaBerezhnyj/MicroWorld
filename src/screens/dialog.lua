@@ -1,4 +1,5 @@
 local stack = require("screens.stack")
+local theme = require("ui.theme")
 local widgets = require("ui.widgets")
 
 local floor = math.floor
@@ -20,7 +21,7 @@ end
 function Dialog:draw(isTop)
     if not isTop then return end
     self:layout()
-    love.graphics.setColor(0, 0, 0, 0.35)
+    love.graphics.setColor(theme.colors.veil)
     love.graphics.rectangle("fill", 0, 0, love.graphics.getDimensions())
     self.panel:draw()
 end
@@ -61,7 +62,7 @@ function dialog.column(key, entries, root)
     local children, named = {}, {}
     for i, entry in ipairs(entries) do
         local button = widgets.button({
-            dx = 40, dy = 80 + (i - 1) * 64, w = 280, h = 52, key = entry[2], onClick = entry[3],
+            dx = 40, dy = 80 + (i - 1) * 64, w = 280, h = 52, key = entry[2], onClick = entry[3], primary = i == 1 and #entries > 2,
         })
         children[i], named[entry[1]] = button, button
     end

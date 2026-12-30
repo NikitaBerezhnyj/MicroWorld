@@ -14,6 +14,11 @@ local function blocks(x, y, mode)
     end
 end
 
+-- on the selected button a species colour would sink into the fill
+local function tint(color, ink)
+    return ink == colors.selected.ink and ink or color
+end
+
 local function creature(x, y, color, radius)
     love.graphics.setColor(color)
     love.graphics.circle("fill", x + 3, y, radius)
@@ -22,36 +27,36 @@ local function creature(x, y, color, radius)
 end
 
 local ICONS = {
-    wall = function(x, y)
-        love.graphics.setColor(colors.panel)
+    wall = function(x, y, ink)
+        love.graphics.setColor(ink)
         blocks(x, y, "fill")
     end,
-    erase_wall = function(x, y)
-        love.graphics.setColor(colors.panel)
+    erase_wall = function(x, y, ink)
+        love.graphics.setColor(ink)
         love.graphics.setLineWidth(1.5)
         blocks(x, y, "line")
         love.graphics.setColor(colors.predator)
         love.graphics.setLineWidth(3)
         love.graphics.line(x - 13, y + 12, x + 13, y - 12)
     end,
-    food = function(x, y)
-        love.graphics.setColor(colors.food)
+    food = function(x, y, ink)
+        love.graphics.setColor(tint(colors.food, ink))
         love.graphics.circle("fill", x - 7, y + 4, 5)
         love.graphics.circle("fill", x + 8, y + 3, 5)
         love.graphics.circle("fill", x, y - 6, 5)
     end,
-    herbivore = function(x, y) creature(x, y, colors.herbivore, 8) end,
-    predator = function(x, y) creature(x, y, colors.predator, 11) end,
-    remove = function(x, y)
-        love.graphics.setColor(colors.panel)
+    herbivore = function(x, y, ink) creature(x, y, tint(colors.herbivore, ink), 8) end,
+    predator = function(x, y, ink) creature(x, y, tint(colors.predator, ink), 11) end,
+    remove = function(x, y, ink)
+        love.graphics.setColor(ink)
         love.graphics.setLineWidth(4)
         love.graphics.line(x - 8, y - 8, x + 8, y + 8)
         love.graphics.line(x - 8, y + 8, x + 8, y - 8)
     end,
 }
 
-local function pauseIcon(x, y)
-    love.graphics.setColor(colors.panel)
+local function pauseIcon(x, y, ink)
+    love.graphics.setColor(ink)
     love.graphics.rectangle("fill", x - 8, y - 10, 6, 20, 2)
     love.graphics.rectangle("fill", x + 2, y - 10, 6, 20, 2)
 end

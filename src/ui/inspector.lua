@@ -63,8 +63,7 @@ function Inspector:draw(following)
     local animal = self.animal
     if not animal then return end
     self:layout()
-    love.graphics.setColor(colors.panel)
-    love.graphics.rectangle("fill", self.x, self.y, self.w, self.h, theme.radius)
+    widgets.cell(self.x, self.y, self.w, self.h, 20, colors.panel, colors.membrane, 4)
 
     local x, y, width = self.x + PADDING, self.y + PADDING, WIDTH - 2 * PADDING
     love.graphics.setColor(colors[animal.species])

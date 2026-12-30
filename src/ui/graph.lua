@@ -7,7 +7,7 @@ local floor, max = math.floor, math.max
 local colors = theme.colors
 
 -- short enough to leave the middle of the world free
-local WIDTH, HEIGHT, MARGIN, PADDING = 260, 130, 10, 10
+local WIDTH, HEIGHT, MARGIN, PADDING = 260, 134, 10, 10
 local LABEL, FOOD_PLOT, ANIMAL_PLOT = 16, 34, 42
 
 local Graph = {}
@@ -24,7 +24,7 @@ function Graph:contains(x, y)
 end
 
 local function label(text, x, y, width, align)
-    widgets.write(text, "regular", 12, colors.text, x, y + LABEL / 2, width, align)
+    widgets.write(text, "bold", 13, colors.text, x, y + LABEL / 2, width, align)
 end
 
 local function legend(key, color, count, x, y)
@@ -35,8 +35,8 @@ end
 
 -- one plot of the named series on a shared scale, from the birth of the world to now
 local function plot(state, now, names, x, y, width, height)
-    love.graphics.setColor(colors.wall)
-    love.graphics.rectangle("fill", x, y, width, height, 6)
+    love.graphics.setColor(colors.plot)
+    love.graphics.rectangle("fill", x, y, width, height, 8)
     local record = state.history
     local top = 1
     for _, name in ipairs(names) do
@@ -66,9 +66,9 @@ function Graph:draw()
     self:layout()
     local state = self.state
     local now = history.count(state)
-    love.graphics.setColor(colors.panel)
-    love.graphics.rectangle("fill", self.x, self.y, self.w, self.h, theme.radius)
-    local x, y, width = self.x + PADDING, self.y + 6, self.w - 2 * PADDING
+    -- inside a dialog the dialog is the cell already
+    if not self.dx then widgets.cell(self.x, self.y, self.w, self.h, 20, colors.panel, colors.membrane, 4) end
+    local x, y, width = self.x + PADDING, self.y + 8, self.w - 2 * PADDING
     legend("graph.food", colors.food, now.food, x, y)
     local seconds = floor(state.steps * self.step)
     label(i18n.t("graph.time", floor(seconds / 60), seconds % 60), x, y, width, "right")
