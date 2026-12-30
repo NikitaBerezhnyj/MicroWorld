@@ -77,6 +77,6 @@
 
 ## docs: project documentation
 
-- [ ] docs: describe the game in the readme
+- [x] docs: describe the game in the readme
   - Do: replace the placeholders in README.md in English: what it is, features, how to run, controls, structure.
   - Done when: README has no `...` and its commands work.
