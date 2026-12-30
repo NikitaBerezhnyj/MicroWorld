@@ -250,14 +250,6 @@ end
 
 local game = {}
 
-function game.standard(seed)
-    return world.new({
-        seed = seed,
-        herbivores = params.species.herbivore.start,
-        predators = params.species.predator.start,
-    })
-end
-
 function game.new(state)
     local screen = setmetatable({
         state = state,
