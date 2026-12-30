@@ -10,7 +10,7 @@
 ## feat: simulation core
 
 - [x] feat: add the world, seeded randomness and growing food
-  - Do: `src/sim/`: a random generator with its state in the world, a world with a fixed step, a spatial grid for neighbour search, food per docs/SPEC.md "Food". Parameters of all rules are collected in one file.
+  - Do: `src/sim/`: a random generator with its state in the world, a world with a fixed step, a spatial grid for neighbor search, food per docs/SPEC.md "Food". Parameters of all rules are collected in one file.
   - Done when: tests in `tests/test_world.lua` check reproducibility by seed and food growth with a density limit.
   - Check: `luajit tests/run.lua world`
 - [x] feat: add animals with energy, genes and hunting
@@ -22,8 +22,8 @@
   - Done when: `tests/test_reproduction.lua` checks energy division, averaged genes, mutation size and bounds.
   - Check: `luajit tests/run.lua reproduction`
 - [x] feat: add colonies
-  - Do: "Colonies" for both species, one stickiness gene and shared rules; they differ only in defence and bite strength.
-  - Done when: `tests/test_colonies.lua` covers clinging, shared food, slowness, defence, tearing off the edge, the joint predator bite, falling apart.
+  - Do: "Colonies" for both species, one stickiness gene and shared rules; they differ only in defense and bite strength.
+  - Done when: `tests/test_colonies.lua` covers clinging, shared food, slowness, defense, tearing off the edge, the joint predator bite, falling apart.
   - Check: `luajit tests/run.lua colonies`
 - [x] feat: add walls and world generation
   - Do: "Walls and new world": wall grid, collision by radius, three generation types, three sizes, starting counts. In chambers every zone is reachable at least for small animals.
@@ -33,7 +33,7 @@
 ## feat: game view
 
 - [x] feat: add fonts, theme and localized widgets
-  - Do: M PLUS Rounded 1c Regular and Bold from the google/fonts repository together with OFL.txt in `src/assets/fonts/`; `src/i18n/` with English and a translate function; a theme with the colours from "Look"; button, toggle, slider, panel; screen stack.
+  - Do: M PLUS Rounded 1c Regular and Bold from the google/fonts repository together with OFL.txt in `src/assets/fonts/`; `src/i18n/` with English and a translate function; a theme with the colors from "Look"; button, toggle, slider, panel; screen stack.
   - Done when: the `widgets` smoke scenario draws all widgets and checks that the font has the glyphs `ҐґЄєІіЇї`, and that an unknown translation key is an error.
   - Check: `lovec src --smoke widgets`
 - [x] feat: draw the world with gene-driven bodies and a camera
@@ -60,7 +60,7 @@
   - Done when: test `tests/test_save.lua`: a saved and restored world after 1000 steps matches an uninterrupted one. Smoke scenario `saves`.
   - Check: `luajit tests/run.lua save && lovec src --smoke saves`
 - [x] perf: hold 60 fps with 500 organisms
-  - Do: `perf` smoke scenario: a world with 500 organisms, measure the average frame time without vsync at ×1, code 1 if over 16.6 ms; also print the numbers for ×16. Optimize simulation and drawing without changing behaviour (the same seed gives the same world as before the optimization).
+  - Do: `perf` smoke scenario: a world with 500 organisms, measure the average frame time without vsync at ×1, code 1 if over 16.6 ms; also print the numbers for ×16. Optimize simulation and drawing without changing behavior (the same seed gives the same world as before the optimization).
   - Done when: the scenario passes.
   - Check: `lovec src --smoke perf`
 

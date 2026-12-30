@@ -1,5 +1,9 @@
 # MicroWorld
 
+<p align="center">
+    <img src="assets/icon/icon.svg" alt="MicroWorld icon" width="25%">
+</p>
+
 A sandbox about a tiny world where food grows, herbivores graze and predators hunt them.
 
 ## Overview
@@ -37,34 +41,34 @@ You do not control the creatures. You change their environment (walls, food, new
 
 ## Usage
 
-| Action | Control |
-|---|---|
-| Move the camera | `WASD`, arrow keys, or drag with the right or middle mouse button |
-| Zoom | Mouse wheel |
-| Inspect an animal | Click it |
-| Wall, erase wall, food, herbivore, predator, remove | `1` to `6`, then hold the left mouse button |
-| Pause | `Space` |
-| Speed ×1, ×4, ×16 | `Z`, `X`, `C` |
-| Fold or open the graph | `G` |
-| Pause menu (save, load, settings) | `Esc` |
+| Action                                              | Control                                                           |
+| --------------------------------------------------- | ----------------------------------------------------------------- |
+| Move the camera                                     | `WASD`, arrow keys, or drag with the right or middle mouse button |
+| Zoom                                                | Mouse wheel                                                       |
+| Inspect an animal                                   | Click it                                                          |
+| Wall, erase wall, food, herbivore, predator, remove | `1` to `6`, then hold the left mouse button                       |
+| Pause                                               | `Space`                                                           |
+| Speed ×1, ×4, ×16                                   | `Z`, `X`, `C`                                                     |
+| Fold or open the graph                              | `G`                                                               |
+| Pause menu (save, load, settings)                   | `Esc`                                                             |
 
 ## Development
 
 The tests and the balance report need [LuaJIT](https://luajit.org/).
 
-| Command | What it does |
-|---|---|
-| `luajit tests/run.lua` | Run the unit tests |
+| Command                    | What it does                                                                                        |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| `luajit tests/run.lua`     | Run the unit tests                                                                                  |
 | `lovec src --smoke <name>` | Drive one screen and exit: `boot`, `widgets`, `world`, `tools`, `inspect`, `menus`, `saves`, `perf` |
-| `luajit tools/balance.lua` | Run 20 worlds for 10 minutes and report which species survive |
+| `luajit tools/balance.lua` | Run 20 worlds for 10 minutes and report which species survive                                       |
 
-| Folder | Contents |
-|---|---|
-| `src/sim/` | The simulation in pure Lua, without `love.*` |
-| `src/screens/`, `src/ui/`, `src/render/` | Screens, widgets and world drawing |
-| `src/i18n/` | Interface texts |
-| `tests/`, `tools/` | Tests and the balance report |
-| `docs/` | [Specification](docs/SPEC.md), [glossary](docs/GLOSSARY.md), [decisions](docs/adr/) |
+| Folder                                   | Contents                                                                            |
+| ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| `src/sim/`                               | The simulation in pure Lua, without `love.*`                                        |
+| `src/screens/`, `src/ui/`, `src/render/` | Screens, widgets and world drawing                                                  |
+| `src/i18n/`                              | Interface texts                                                                     |
+| `tests/`, `tools/`                       | Tests and the balance report                                                        |
+| `docs/`                                  | [Specification](docs/SPEC.md), [glossary](docs/GLOSSARY.md), [decisions](docs/adr/) |
 
 ## License & Community Guidelines
 
