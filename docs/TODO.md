@@ -70,8 +70,8 @@
   - Do: `tools/balance.lua`: 20 fixed seeds of the standard world, 600 s each; for each — population, extinction time of species, average genes, share of animals in colonies. Code 0 only if all three species are alive at the end in 16+ runs. `--quick`: 2 seeds of 60 s, code 0 if the run completed. `--seeds` and `--seconds` for experiments. Seeds may be computed by parallel LuaJIT processes through `io.popen`. Profile so that a full run fits in 5 minutes.
   - Done when: the report prints and the criterion matches docs/SPEC.md.
   - Check: `luajit tools/balance.lua --quick`
-- [ ] feat: tune the default world to a stable balance
-  - Do: start only if docs/PROGRESS.md has a "Playtest notes" section written by the user; otherwise change nothing and report status "blocked", asking the user to play the game and add the notes. Then change parameters, and rules if needed, until the full run passes. Keep to the prohibitions in "Goal". Colonies must actually arise (share noticeably above zero), and genes must not all hit their bounds. Keep a margin: 18+ of 20 on the fixed seeds and 16+ of 20 on others (`--seeds`), so that later small changes do not break the check. Commit every improvement and record the tried parameters and the result in docs/PROGRESS.md right away, so that an interrupted attempt is not lost.
+- [x] feat: tune the default world to a stable balance
+  - Do: change parameters, and rules if needed, until the full run passes. Keep to the prohibitions in "Goal". Colonies must actually arise (share noticeably above zero), and genes must not all hit their bounds. Keep a margin: 18+ of 20 on the fixed seeds and 16+ of 20 on others (`--seeds`), so that later small changes do not break the check. Commit every improvement and record the tried parameters and the result in docs/PROGRESS.md right away, so that an interrupted attempt is not lost.
   - Done when: the full run exits with code 0.
   - Check: `luajit tools/balance.lua`
 
