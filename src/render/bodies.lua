@@ -9,6 +9,9 @@ local colors = theme.colors
 
 local bodies = {}
 
+-- reused: every body would otherwise make its own each frame
+local tail, star = {}, {}
+
 -- where a gene lies between its bounds, from 0 to 1
 local function share(genes, name)
     local limit = params.genes[name]
@@ -27,32 +30,38 @@ local function appendages(cell, time)
 
     -- an absolute length, so that a big body does not look like a fast one
     local length = 3 + 22 * share(animal.genes, "speed")
-    local points = {}
     for i = 0, 8 do
         local along = i / 8
         local back = radius * 0.8 + along * (length + radius * 0.2)
         -- the lifespan differs between animals, which keeps their tails out of step
         local wave = sin(time * 10 + animal.lifespan * 7 - along * 6) * along * 3
-        points[#points + 1] = x - forwardX * back - forwardY * wave
-        points[#points + 1] = y - forwardY * back + forwardX * wave
+        tail[2 * i + 1] = x - forwardX * back - forwardY * wave
+        tail[2 * i + 2] = y - forwardY * back + forwardX * wave
     end
     love.graphics.setColor(colors[animal.species])
     love.graphics.setLineWidth(min(2.2, radius * 0.4))
-    love.graphics.line(points)
+    love.graphics.line(tail)
 
     if not animal.genes.caution then return end
     local height = 6 * share(animal.genes, "caution") * cell.scale
     if height < 0.3 then return end
     love.graphics.setColor(colors.rim[animal.species])
     local base = radius * 0.85
+    -- all spikes as one star, much cheaper than a polygon each; a filled polygon is a fan
+    -- from its first point, and the middle of the star is hidden under the body
+    star[1], star[2] = x, y
+    local n = 2
+    local half = pi / SPIKES * 0.7
+    local tip = radius + height
     for i = 0, SPIKES - 1 do
         local angle = heading + (i + 0.5) * 2 * pi / SPIKES
-        local half = pi / SPIKES * 0.7
-        love.graphics.polygon("fill",
-            x + cos(angle - half) * base, y + sin(angle - half) * base,
-            x + cos(angle) * (radius + height), y + sin(angle) * (radius + height),
-            x + cos(angle + half) * base, y + sin(angle + half) * base)
+        star[n + 1], star[n + 2] = x + cos(angle - half) * base, y + sin(angle - half) * base
+        star[n + 3], star[n + 4] = x + cos(angle) * tip, y + sin(angle) * tip
+        star[n + 5], star[n + 6] = x + cos(angle + half) * base, y + sin(angle + half) * base
+        n = n + 6
     end
+    star[n + 1], star[n + 2] = star[3], star[4]
+    love.graphics.polygon("fill", star)
 end
 
 local function eyes(cell)
