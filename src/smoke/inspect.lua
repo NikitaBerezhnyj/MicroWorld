@@ -67,6 +67,16 @@ return function()
     assert(#state.food == food, "a brush painted through a panel")
     love.keypressed("3")
 
+    local plot = screen.graph
+    love.keypressed("g")
+    assert(plot.folded, "G did not fold the graph")
+    love.draw()
+    click(plot.x + plot.w / 2, plot.y + plot.h / 2)
+    assert(not plot.folded, "a click did not open the folded graph")
+    click(plot.x + plot.w - 10, plot.y + 10)
+    assert(plot.folded and screen.selected == prey, "the corner did not fold the graph")
+    love.keypressed("g")
+
     local button = panel.button
     click(button.x + button.w / 2, button.y + button.h / 2)
     assert(screen.following, "the button did not start following")
