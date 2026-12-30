@@ -121,6 +121,7 @@ local function checkExtinction()
     run(3)
     assert(screen.state.steps > steps and #screen.state.food > food, "food stopped growing")
     assert(screen.state.extinctAt == lifetime and stack.top() == panel, "the summary changed")
+    assert(screen.graph:shown().steps == lifetime, "the graph kept counting after the extinction")
     fits("the summary")
 
     click("newWorld")

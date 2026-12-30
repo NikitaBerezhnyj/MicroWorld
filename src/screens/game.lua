@@ -222,7 +222,9 @@ function Game:mousepressed(x, y, button)
         self.toolbar:mousepressed(x, y, button)
     elseif self.inspector:contains(x, y) then
         self.inspector:mousepressed(x, y, button)
-    elseif button ~= 1 or self.graph:contains(x, y) then
+    elseif self.graph:contains(x, y) then
+        self.graph:mousepressed(x, y, button)
+    elseif button ~= 1 then
         return
     elseif self.tool then
         self.stroke = {}
@@ -259,6 +261,8 @@ function Game:keypressed(key)
         self:cover(pause.new(self.state))
     elseif key == "space" then
         self:togglePause()
+    elseif key == "g" then
+        self.graph:toggle()
     elseif SPEED_KEYS[key] then
         self:setSpeed(SPEED_KEYS[key])
     elseif toolbar.tools[tonumber(key)] then
