@@ -90,7 +90,7 @@ return {
             short = text:sub(1, -2),
             long = text .. " 1",
             flipped = text:sub(1, middle - 1) .. flipped .. text:sub(middle + 1),
-            version = text:gsub("MicroWorld 1", "MicroWorld 2", 1),
+            version = text:gsub("MicroWorld 2", "MicroWorld 3", 1),
         }) do
             assert(save.decode(broken) == nil, "accepted a save that is " .. name)
         end

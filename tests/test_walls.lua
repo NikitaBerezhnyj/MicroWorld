@@ -127,6 +127,19 @@ return {
         assert((animal.x - predator.x) ^ 2 + (animal.y - predator.y) ^ 2 > 60 ^ 2)
     end,
 
+    ["a chased herbivore does not twitch at the edge of its caution"] = function()
+        local state = empty()
+        assert(world.addFood(state, 100, 200))
+        local animal = add(state, "herbivore", 300, 200, { caution = 60, sight = 250 })
+        add(state, "predator", 235, 200, { speed = 15, sight = 15 })
+        local heading, turns = animal.heading, 0
+        run(state, 4, function()
+            if math.abs((animal.heading - heading + math.pi) % (2 * math.pi) - math.pi) > 1 then turns = turns + 1 end
+            heading = animal.heading
+        end)
+        assert(turns <= 8, turns .. " sharp turns")
+    end,
+
     ["a predator goes after the prey it can reach"] = function()
         local state = empty()
         barrier(state)

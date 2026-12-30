@@ -7,7 +7,7 @@ local ceil = math.ceil
 -- the whole world as text and back
 local save = {}
 
-local HEADER = "MicroWorld 1"
+local HEADER = "MicroWorld 2"
 local SETTINGS = { "seed", "width", "height", "food", "herbivores", "predators" }
 local SAMPLE = { "food", "herbivore", "predator" }
 
@@ -63,6 +63,8 @@ function save.encode(state)
         number(animal.lifespan)
         number(animal.heading)
         number(animal.digesting)
+        number(animal.flight)
+        number(animal.fright)
         genes(animal.species, animal.genes)
         number(#animal.ancestors)
         for _, ancestor in ipairs(animal.ancestors) do genes(animal.species, ancestor) end
@@ -123,6 +125,7 @@ local function parse(body)
         animal.energy, animal.age, animal.lifespan = number(), number(), number()
         animal.heading = number()
         animal.digesting = optional()
+        animal.flight, animal.fright = optional(), optional()
         animal.genes = genes(species)
         animal.ancestors = {}
         for j = 1, number() do animal.ancestors[j] = genes(species) end
