@@ -44,7 +44,7 @@
   - Do: "Tools and time": toolbar, brushes, pause, ×1/×4/×16 with a cap on steps per frame, food growth slider, hotkeys. Player actions go through `src/sim/` functions.
   - Done when: the `tools` smoke scenario applies every tool and speed and checks the world state.
   - Check: `lovec src --smoke tools`
-- [ ] feat: add population graph and organism inspector
+- [x] feat: add population graph and organism inspector
   - Do: "Observation". Population history does not grow without bound.
   - Done when: the `inspect` smoke scenario selects an animal and shows the panel and the graph.
   - Check: `lovec src --smoke inspect`
