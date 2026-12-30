@@ -238,7 +238,7 @@ function Game:keypressed(key)
         self.dragging, self.stroke = nil, nil
         self.toolbar:release()
         self.inspector:release()
-        stack.push(pause.new())
+        stack.push(pause.new(self.state))
     elseif key == "space" then
         self:togglePause()
     elseif SPEED_KEYS[key] then

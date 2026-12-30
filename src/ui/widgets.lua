@@ -61,7 +61,7 @@ function Button:draw()
             write(i18n.t(self.key), "regular", 13, colors.panel, self.x, middle + 16, self.w, "center")
         end
     else
-        write(i18n.t(self.key), "bold", 18, colors.panel, self.x, middle, self.w, "center")
+        write(self.text or i18n.t(self.key), "bold", 18, colors.panel, self.x, middle, self.w, "center")
     end
     if self.hint then
         write(self.hint, "regular", 10, colors.track, self.x, self.y + 11 + sink, self.w - 9, "right")
@@ -140,7 +140,7 @@ local Label = {}
 Label.__index = Label
 
 function Label:draw()
-    write(i18n.t(self.key), "regular", 18, colors.text, self.x, self.y + self.h / 2, self.w, "left")
+    write(self.text or i18n.t(self.key), "regular", 18, colors.text, self.x, self.y + self.h / 2, self.w, "left")
 end
 
 -- a field for a whole number; a click selects it, so that typing replaces it
@@ -216,6 +216,7 @@ widgets.write = write
 
 -- every widget takes x, y, w, h; button, toggle, slider and label also take an i18n key
 -- a button may also take icon(x, y), a key hint and a selected flag; with an icon the key is optional
+-- a button or a label may take a ready text instead of the key
 -- a slider with a step shows its value; a field takes a string value and the most digits it holds
 function widgets.button(options)
     return setmetatable(options, Button)
