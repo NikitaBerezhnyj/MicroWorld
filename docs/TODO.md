@@ -32,19 +32,19 @@
 
 ## feat: game view
 
-- [ ] feat: add fonts, theme and localized widgets
+- [x] feat: add fonts, theme and localized widgets
   - Do: M PLUS Rounded 1c Regular and Bold from the google/fonts repository together with OFL.txt in `src/assets/fonts/`; `src/i18n/` with English and a translate function; a theme with the colours from "Look"; button, toggle, slider, panel; screen stack.
   - Done when: the `widgets` smoke scenario draws all widgets and checks that the font has the glyphs `ҐґЄєІіЇї`, and that an unknown translation key is an error.
   - Check: `lovec src --smoke widgets`
-- [ ] feat: draw the world with gene-driven bodies and a camera
+- [x] feat: draw the world with gene-driven bodies and a camera
   - Do: game screen with the standard world: bodies per "Look", walls, colonies, birth and death effects, camera with panning and zoom, pause on Esc.
   - Done when: the world lives on screen and genes are visible on the body. Look at a screenshot and fix what reads poorly. Smoke scenario `world`.
   - Check: `lovec src --smoke world`
-- [ ] feat: add time controls and player tools
+- [x] feat: add time controls and player tools
   - Do: "Tools and time": toolbar, brushes, pause, ×1/×4/×16 with a cap on steps per frame, food growth slider, hotkeys. Player actions go through `src/sim/` functions.
   - Done when: the `tools` smoke scenario applies every tool and speed and checks the world state.
   - Check: `lovec src --smoke tools`
-- [ ] feat: add population graph and organism inspector
+- [x] feat: add population graph and organism inspector
   - Do: "Observation". Population history does not grow without bound.
   - Done when: the `inspect` smoke scenario selects an animal and shows the panel and the graph.
   - Check: `lovec src --smoke inspect`

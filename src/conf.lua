@@ -4,4 +4,8 @@ function love.conf(t)
     t.window.width = 1280
     t.window.height = 720
     t.window.resizable = true
+    -- the toolbar has to fit
+    t.window.minwidth = 1000
+    t.window.minheight = 560
+    t.window.msaa = 4
 end

@@ -13,6 +13,9 @@ return {
 
     gridCell = 64,
 
+    -- population samples: steps between the first ones and how many are kept
+    history = { interval = 30, samples = 240 },
+
     -- a one-cell gap lets through bodies of radius up to half of this
     wall = {
         cell = 20,
@@ -35,6 +38,9 @@ return {
         -- cannot outrun regrowth
         ripen = 45,
     },
+
+    -- the player's brush: its radius and the placements tried per stamp
+    brush = { radius = 40, attempts = 8 },
 
     -- the same limits for founders and every later generation
     genes = {
