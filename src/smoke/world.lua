@@ -59,8 +59,10 @@ return function()
     love.keypressed("escape")
     love.draw()
     local width, height = love.graphics.getDimensions()
-    love.mousepressed(width / 2, height / 2 + 26, 1)
-    love.mousereleased(width / 2, height / 2 + 26, 1)
+    local resume = stack.top().widgets.resume
+    local resumeX, resumeY = resume.x + resume.w / 2, resume.y + resume.h / 2
+    love.mousepressed(resumeX, resumeY, 1)
+    love.mousereleased(resumeX, resumeY, 1)
     age = smallest.age
     run(0.1)
     assert(smallest.age > age, "the resume button did not resume the world")

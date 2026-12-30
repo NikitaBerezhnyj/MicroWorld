@@ -89,23 +89,27 @@ local function canStick(animal)
     return animal.energy >= params.species[animal.species].starving
 end
 
+local function cling(other, context)
+    local animal, world = context.animal, context.world
+    local reach = animal.genes.size + other.genes.size
+    if other.species == animal.species
+        and (other.x - animal.x) ^ 2 + (other.y - animal.y) ^ 2 <= reach * reach
+        and rng.float(world.rng) < params.colony.stickChance
+            * animal.genes.stickiness * other.genes.stickiness * params.step then
+        colonies.bond(animal, other)
+    end
+end
+
 -- touching cells of one species sometimes cling to each other
 function colonies.stick(world)
     local cells = grid.new(world.width, world.height, params.gridCell)
+    local context = { world = world }
     for i = 1, #world.animals do
         local animal = world.animals[i]
         if canStick(animal) then
-            local size = animal.genes.size
+            context.animal = animal
             -- only earlier animals are in the grid, so each pair meets once
-            cells:each(animal.x, animal.y, size + params.genes.size.max, function(other)
-                local reach = size + other.genes.size
-                if other.species == animal.species
-                    and (other.x - animal.x) ^ 2 + (other.y - animal.y) ^ 2 <= reach * reach
-                    and rng.float(world.rng) < params.colony.stickChance
-                        * animal.genes.stickiness * other.genes.stickiness * params.step then
-                    colonies.bond(animal, other)
-                end
-            end)
+            cells:each(animal.x, animal.y, animal.genes.size + params.genes.size.max, cling, context)
             cells:insert(animal)
         end
     end

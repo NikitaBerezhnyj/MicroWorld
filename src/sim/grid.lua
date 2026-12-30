@@ -34,7 +34,8 @@ function Grid:insert(item)
 end
 
 -- visits items within the radius until visit returns true
-function Grid:each(x, y, radius, visit)
+-- takes a context like nearest does
+function Grid:each(x, y, radius, visit, context)
     local size, columns = self.size, self.columns
     for row = cellIndex(y - radius, size, self.rows), cellIndex(y + radius, size, self.rows) do
         for column = cellIndex(x - radius, size, columns), cellIndex(x + radius, size, columns) do
@@ -42,7 +43,7 @@ function Grid:each(x, y, radius, visit)
             for i = 1, cell and #cell or 0 do
                 local item = cell[i]
                 local dx, dy = item.x - x, item.y - y
-                if dx * dx + dy * dy <= radius * radius and visit(item) then
+                if dx * dx + dy * dy <= radius * radius and visit(item, context) then
                     return true
                 end
             end

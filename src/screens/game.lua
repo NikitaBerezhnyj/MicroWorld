@@ -5,6 +5,7 @@ local params = require("sim.params")
 local pause = require("screens.pause")
 local scene = require("render.scene")
 local stack = require("screens.stack")
+local summary = require("screens.summary")
 local theme = require("ui.theme")
 local toolbar = require("ui.toolbar")
 local world = require("sim.world")
@@ -56,9 +57,28 @@ function Game:update(dt)
         end
     end
     self:paint()
+    self:live(dt)
+    -- once for every extinction, so that a closed summary stays closed
+    local extinctAt = self.state.extinctAt
+    if extinctAt and extinctAt ~= self.reported then
+        self.reported = extinctAt
+        self:cover(summary.new(self))
+    end
+end
+
+-- what goes on in the world even while the summary covers the game
+function Game:live(dt)
     if not self.paused then self:advance(dt) end
     self.scene:update(dt)
     self:track()
+end
+
+function Game:cover(screen)
+    -- the releases will go to the screen above
+    self.dragging, self.stroke = nil, nil
+    self.toolbar:release()
+    self.inspector:release()
+    stack.push(screen)
 end
 
 function Game:alpha()
@@ -234,11 +254,7 @@ end
 
 function Game:keypressed(key)
     if key == "escape" then
-        -- the releases will go to the pause screen
-        self.dragging, self.stroke = nil, nil
-        self.toolbar:release()
-        self.inspector:release()
-        stack.push(pause.new())
+        self:cover(pause.new(self.state))
     elseif key == "space" then
         self:togglePause()
     elseif SPEED_KEYS[key] then
@@ -249,14 +265,6 @@ function Game:keypressed(key)
 end
 
 local game = {}
-
-function game.standard(seed)
-    return world.new({
-        seed = seed,
-        herbivores = params.species.herbivore.start,
-        predators = params.species.predator.start,
-    })
-end
 
 function game.new(state)
     local screen = setmetatable({

@@ -61,7 +61,7 @@ function Button:draw()
             write(i18n.t(self.key), "regular", 13, colors.panel, self.x, middle + 16, self.w, "center")
         end
     else
-        write(i18n.t(self.key), "bold", 18, colors.panel, self.x, middle, self.w, "center")
+        write(self.text or i18n.t(self.key), "bold", 18, colors.panel, self.x, middle, self.w, "center")
     end
     if self.hint then
         write(self.hint, "regular", 10, colors.track, self.x, self.y + 11 + sink, self.w - 9, "right")
@@ -98,6 +98,7 @@ Slider.__index = Slider
 function Slider:drag(x)
     local share = (x - self.x - KNOB) / (self.w - 2 * KNOB)
     local value = self.min + math.max(0, math.min(1, share)) * (self.max - self.min)
+    if self.step then value = math.floor(value / self.step + 0.5) * self.step end
     if value == self.value then return end
     self.value = value
     if self.onChange then self.onChange(value) end
@@ -124,6 +125,9 @@ function Slider:draw()
     local share = (self.value - self.min) / (self.max - self.min)
     local knobX = self.x + KNOB + share * (self.w - 2 * KNOB)
     write(i18n.t(self.key), "regular", 18, colors.text, self.x, self.y + 10, self.w, "left")
+    if self.step then
+        write(tostring(self.value), "bold", 18, colors.text, self.x, self.y + 10, self.w, "right")
+    end
     love.graphics.setColor(colors.track)
     love.graphics.rectangle("fill", self.x, trackY - 4, self.w, 8, 4)
     love.graphics.setColor(colors.background)
@@ -132,12 +136,67 @@ function Slider:draw()
     love.graphics.circle("fill", knobX, trackY, self.pressed and KNOB or KNOB - 2)
 end
 
+local Label = {}
+Label.__index = Label
+
+function Label:draw()
+    write(self.text or i18n.t(self.key), "regular", 18, colors.text, self.x, self.y + self.h / 2, self.w, "left")
+end
+
+-- a field for a whole number; a click selects it, so that typing replaces it
+local Field = {}
+Field.__index = Field
+
+function Field:mousemoved(x, y)
+    self.hovered = inside(self, x, y)
+end
+
+function Field:mousepressed(x, y, button)
+    if button == 1 then self.selected = inside(self, x, y) end
+end
+
+function Field:textinput(text)
+    if not text:match("^%d+$") then return end
+    if self.selected then self.value, self.selected = "", false end
+    self.value = (self.value .. text):sub(1, self.digits)
+end
+
+function Field:keypressed(key)
+    if key ~= "backspace" then return end
+    self.value = self.selected and "" or self.value:sub(1, -2)
+    self.selected = false
+end
+
+function Field:draw()
+    love.graphics.setColor(colors.track)
+    love.graphics.rectangle("fill", self.x, self.y, self.w, self.h, theme.radius)
+    if self.hovered then
+        love.graphics.setColor(colors.text)
+        love.graphics.setLineWidth(2)
+        love.graphics.rectangle("line", self.x, self.y, self.w, self.h, theme.radius)
+    end
+    local font = theme.font("bold", 18)
+    local width, middle = font:getWidth(self.value), self.y + self.h / 2
+    local left, top = self.x + 16, math.floor(middle - font:getHeight() / 2)
+    if self.selected then
+        love.graphics.setColor(colors.panel)
+        love.graphics.rectangle("fill", left - 3, top, width + 6, font:getHeight(), 4)
+    else
+        love.graphics.setColor(colors.background)
+        love.graphics.rectangle("fill", left + width + 2, top + 2, 2, font:getHeight() - 4)
+    end
+    write(self.value, "bold", 18, colors.text, left, middle, self.w - 16, "left")
+end
+
 local Panel = {}
 Panel.__index = Panel
 
-for _, event in ipairs({ "mousemoved", "mousepressed", "mousereleased" }) do
+-- an event reaches the children that handle it
+for _, event in ipairs({ "mousemoved", "mousepressed", "mousereleased", "keypressed", "textinput" }) do
     Panel[event] = function(self, ...)
-        for _, child in ipairs(self.children) do child[event](child, ...) end
+        for _, child in ipairs(self.children) do
+            if child[event] then child[event](child, ...) end
+        end
     end
 end
 
@@ -155,8 +214,10 @@ local widgets = {}
 -- one line or wrapped block of text, centred vertically on y
 widgets.write = write
 
--- every widget takes x, y, w, h; button, toggle and slider also take an i18n key
+-- every widget takes x, y, w, h; button, toggle, slider and label also take an i18n key
 -- a button may also take icon(x, y), a key hint and a selected flag; with an icon the key is optional
+-- a button or a label may take a ready text instead of the key
+-- a slider with a step shows its value; a field takes a string value and the most digits it holds
 function widgets.button(options)
     return setmetatable(options, Button)
 end
@@ -167,6 +228,14 @@ end
 
 function widgets.slider(options)
     return setmetatable(options, Slider)
+end
+
+function widgets.label(options)
+    return setmetatable(options, Label)
+end
+
+function widgets.field(options)
+    return setmetatable(options, Field)
 end
 
 function widgets.panel(options)

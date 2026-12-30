@@ -11,7 +11,7 @@ if smoking then require("smoke").installErrorHandler() end
 local stack = require("screens.stack")
 local theme = require("ui.theme")
 
-local events = { "update", "draw", "mousemoved", "mousepressed", "mousereleased", "wheelmoved", "keypressed" }
+local events = { "update", "draw", "mousemoved", "mousepressed", "mousereleased", "wheelmoved", "keypressed", "textinput" }
 for _, event in ipairs(events) do
     love[event] = function(...) stack[event](...) end
 end
@@ -19,6 +19,5 @@ end
 function love.load()
     love.graphics.setBackgroundColor(theme.colors.background)
     if smoking then return require("smoke").start(smokeName) end
-    local game = require("screens.game")
-    stack.push(game.new(game.standard(os.time())))
+    require("screens.menu").open()
 end
